@@ -1,14 +1,16 @@
-# Rinb · Rin Bash 0.4.0
+<img src="https://raw.githubusercontent.com/mujiuye506-del/Rinb/v0.4.1/assets/Rinb.png" width="96" height="96" alt="Rinb">
+
+# Rinb · Rin Bash 0.4.1
 
 Windows 11 x64 的轻量命令行工具。让 PowerShell、Windows Terminal 和经批准的 AI 工具调用同一套 Git Bash。无需 WSL。启动器只设置子进程环境。首次试用无需管理员权限，不安装依赖，不改系统 PATH、用户启动文件或代理设置。
 
-[下载 Windows x64 预发布版](https://github.com/mujiuye506-del/Rinb/releases/tag/v0.4.0) · [MIT 许可](LICENSE)
+[下载 Windows x64 预发布版](https://github.com/mujiuye506-del/Rinb/releases/tag/v0.4.1) · [MIT 许可](LICENSE)
 
 第一次使用建议下载文件名含 full 的 ZIP。GitHub 自动生成的 Source code 需要自行编译。可用 PowerShell 的 Get-FileHash 核对发行页 SHA256SUMS 中对应的文件。
 
 ## 快速开始
 
-下载 [完整包](https://github.com/mujiuye506-del/Rinb/releases/download/v0.4.0/Rinb-0.4.0-full-windows-x64.zip)，将 Rinb 文件夹放到固定的本地可信位置。准备 Git for Windows x64 和 PowerShell 7（pwsh 在 PATH 中）。在该目录打开 PowerShell 7。
+下载 [完整包](https://github.com/mujiuye506-del/Rinb/releases/download/v0.4.1/Rinb-0.4.1-full-windows-x64.zip)，将 Rinb 文件夹放到固定的本地可信位置。准备 Git for Windows x64 和 PowerShell 7（pwsh 在 PATH 中）。在该目录打开 PowerShell 7。
 
 ```powershell
 .\rinb.exe doctor
@@ -227,7 +229,7 @@ admin check && echo "已取得管理员权限"
 
 ## Windows Terminal 菜单
 
-将解压目录放在固定位置。脚本遵循 [Windows Terminal 用户级 JSON 片段](https://learn.microsoft.com/en-us/windows/terminal/json-fragment-extensions)，只新建自己的文件。已有同名文件若内容不同则停止，不覆盖。重开 Terminal 后选择 Rinb。移动文件夹前先卸载菜单。
+将解压目录放在固定位置，在该目录打开 PowerShell 7。脚本为 Rinb 创建 [Windows Terminal 用户级 JSON 片段](https://learn.microsoft.com/en-us/windows/terminal/json-fragment-extensions)和同名 PNG 图标。已安装 0.4.0 菜单的用户，更新后再运行一次 Install 即可给原入口加上图标。仅升级同一路径下未经修改的旧版片段，保留自定义文件。完全关闭并重新打开 Terminal 后选择 Rinb。移动文件夹前先卸载菜单。
 
 ```powershell
 .\bootstrap\terminal.ps1
@@ -264,6 +266,12 @@ python bootstrap/package.py
 ```
 
 Linux 下将 exe 名改为 ./rinb，使用 pwsh -NoProfile -File tests/smoke.ps1。发布脚本交叉编译到 dist，附 SHA-256 和第三方许可。ZIP 未签名。
+
+Windows x64 构建自动链接仓库中的图标资源。更换 assets/Rinb.ico 时，同步更新 Terminal 使用的 assets/Rinb.png，并在项目根目录用 MinGW 重新生成资源。
+
+```sh
+x86_64-w64-mingw32-windres --preprocessor=cat -J rc -O coff -i assets/icon.rc -o rinb_windows_amd64.syso
+```
 
 ### Windows 11 验证范围
 

@@ -1,4 +1,5 @@
 """Build an allowlisted portable Windows x64 distribution from the project root."""
+from base64 import b64encode
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -14,7 +15,7 @@ def go(*args):
 os.chdir(Path(__file__).resolve().parents[1])
 dist = Path("dist")
 dist.mkdir(exist_ok=True)
-RELEASE_VERSION = "0.4.0"
+RELEASE_VERSION = "0.4.1"
 extensions = ("proc", "apps", "service", "startup", "admin", "archive")
 scripts = ("disk", "hardware", "system", "desktop")
 programs = {"rinb": ".", "rin-files": "./cmd/rin-files",
@@ -44,6 +45,15 @@ bootstrap/path.ps1 dotfiles/settings.bash bootstrap/terminal.ps1 bootstrap/docto
 agents/AGENTS.md agents/codex.toml agents/zcode.json
 tests/tools.ps1 tests/management.ps1 tests/terminal.ps1 tests/smoke.ps1 tests/mcp.ps1 tests/mcp.py""".split()
 
+# Older updaters accept only the original file list. Keep the PNG in the script.
+terminal = Path("bootstrap/terminal.ps1").read_text(encoding="utf-8")
+marker = "$embeddedIcon = ''"
+if terminal.count(marker) != 1:
+    raise ValueError("Missing Terminal icon placeholder")
+icon = b64encode(Path("assets/Rinb.png").read_bytes()).decode("ascii")
+terminal = terminal.replace(marker, f"$embeddedIcon = '{icon}'")
+
+
 def release(kind, tools, base=False, modules=()):
     archive = dist / f"Rinb-{RELEASE_VERSION}-{kind}-windows-x64.zip"
     prefix = "Rinb/"
@@ -55,7 +65,10 @@ def release(kind, tools, base=False, modules=()):
             bundle.write(name, prefix + name)
         if base:
             for name in files:
-                bundle.write(name, prefix + name)
+                if name == "bootstrap/terminal.ps1":
+                    bundle.writestr(prefix + name, terminal)
+                else:
+                    bundle.write(name, prefix + name)
             bundle.writestr(prefix + "THIRD_PARTY.txt", "\n\n".join(notices))
         else:
             text = Path("LICENSE").read_text(encoding="utf-8")

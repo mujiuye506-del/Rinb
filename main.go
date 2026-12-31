@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-const version = "0.4.0"
+const version = "0.4.1"
 const help = "Rinb · Rin Bash " + version + "\nrinb doctor | packages | shell | mcp --root ABSOLUTE_DIR | [-cwd DIR] [-timeout 30s] -lc 'command' [args...]\nrinb touch | mkdir | rm | rmdir | ps | pstree | pgrep | pkill | why | lsof | remove | service | startup | admin [args...]\nrinb lsblk | df | du | lscpu | lsusb | lspci | free | uptime | uname | top | which | path | env | compress | extract | open | clip | notify | update | settings"
 
 func main() {
