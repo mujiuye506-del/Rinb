@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"rinb/internal/dialog"
+	"rinb/internal/locale"
 )
 
 func main() { dialog.Exit(run(os.Args[1:], dialog.Ask)) }
@@ -34,7 +35,7 @@ func run(args []string, ask dialog.Confirm) error {
 	} else {
 		for _, p := range paths {
 			if strings.HasPrefix(p, "-") {
-				return fmt.Errorf("不支持选项 %q。文件名以 - 开头时请用 --", p)
+				return fmt.Errorf(locale.T("不支持选项 %q。文件名以 - 开头时请用 --"), p)
 			}
 		}
 	}
@@ -80,7 +81,7 @@ type target struct {
 
 func remove(paths []string, dirs, dry bool, ask dialog.Confirm) error {
 	if len(paths) > 20 {
-		return errors.New("每次最多 20 项，请分批确认")
+		return errors.New(locale.T("每次最多 20 项，请分批确认"))
 	}
 	var targets []target
 	var preview strings.Builder
@@ -88,7 +89,7 @@ func remove(paths []string, dirs, dry bool, ask dialog.Confirm) error {
 	for _, p := range paths {
 		base := filepath.Base(p)
 		if p == "" || base == "." || base == ".." || base == filepath.VolumeName(p)+string(os.PathSeparator) {
-			return fmt.Errorf("拒绝目录根或相对占位符 %q", p)
+			return fmt.Errorf(locale.T("拒绝目录根或相对占位符 %q"), p)
 		}
 		abs, err := filepath.Abs(p)
 		if err != nil {
@@ -108,10 +109,10 @@ func remove(paths []string, dirs, dry bool, ask dialog.Confirm) error {
 			return err
 		}
 		if (dirs && !info.IsDir()) || (!dirs && !info.Mode().IsRegular()) || info.Mode()&os.ModeSymlink != 0 {
-			return fmt.Errorf("类型不符，仅支持普通文件或用 rmdir 删除空目录 %q", p)
+			return fmt.Errorf(locale.T("类型不符，仅支持普通文件或用 rmdir 删除空目录 %q"), p)
 		}
 		if !os.SameFile(info, info) {
-			return fmt.Errorf("无法确定文件身份 %q", p)
+			return fmt.Errorf(locale.T("无法确定文件身份 %q"), p)
 		}
 		targets = append(targets, target{root, base, info})
 		full := filepath.Join(parent, base)
@@ -122,26 +123,26 @@ func remove(paths []string, dirs, dry bool, ask dialog.Confirm) error {
 		fmt.Print(preview.String())
 		return nil
 	}
-	kind := "个文件"
+	kind := locale.T("个文件")
 	if dirs {
-		kind = "个空目录"
+		kind = locale.T("个空目录")
 	}
-	title := fmt.Sprintf("是否确认删除以下 %d %s？", len(targets), kind)
-	if !ask(title, listing.String()+"删除后将无法找回，不经过回收站。") {
-		return errors.New("已取消删除")
+	title := fmt.Sprintf(locale.T("是否确认删除以下 %d %s？"), len(targets), kind)
+	if !ask(title, listing.String()+locale.T("删除后将无法找回，不经过回收站。")) {
+		return errors.New(locale.T("已取消删除"))
 	}
 	for _, t := range targets {
 		current, err := t.dir.Lstat(t.name)
 		if err != nil || !os.SameFile(t.info, current) || t.info.Mode().Type() != current.Mode().Type() {
-			return fmt.Errorf("目标已变化，停止删除 %q", t.name)
+			return fmt.Errorf(locale.T("目标已变化，停止删除 %q"), t.name)
 		}
 		if err = t.dir.Remove(t.name); err != nil {
 			return err
 		}
 		if _, err = t.dir.Lstat(t.name); !errors.Is(err, os.ErrNotExist) {
-			return fmt.Errorf("无法复查删除结果 %q", t.name)
+			return fmt.Errorf(locale.T("无法复查删除结果 %q"), t.name)
 		}
-		fmt.Printf("已删除 %s\n", dialog.Path(filepath.Join(t.dir.Name(), t.name)))
+		fmt.Printf(locale.T("已删除 %s\n"), dialog.Path(filepath.Join(t.dir.Name(), t.name)))
 	}
 	return nil
 }

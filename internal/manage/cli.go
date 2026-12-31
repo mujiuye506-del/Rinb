@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"rinb/internal/dialog"
+	"rinb/internal/locale"
 )
 
 type Request struct {
@@ -42,12 +43,12 @@ func Parse(name string, args []string) (Request, error) {
 			r.Query = args[0]
 			return r, nil
 		}
-		return r, errors.New("请输入一个名称，含空格时请加引号")
+		return r, errors.New(locale.T("请输入一个名称，含空格时请加引号"))
 	default:
-		return r, errors.New("不支持的操作或选项")
+		return r, errors.New(locale.T("不支持的操作或选项"))
 	}
 	if len(args) > 0 {
-		return r, errors.New("多余参数")
+		return r, errors.New(locale.T("多余参数"))
 	}
 	return r, nil
 }
@@ -63,7 +64,7 @@ func Main(name, usage string, run func(Request) error) {
 		return
 	}
 	if r.Action == "open" && !dialog.Interactive() {
-		dialog.Exit(errors.New("打开系统界面需要交互终端"))
+		dialog.Exit(errors.New(locale.T("打开系统界面需要交互终端")))
 	}
 	dialog.Exit(run(r))
 }

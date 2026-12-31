@@ -7,6 +7,7 @@ import (
 )
 
 func TestChoice(t *testing.T) {
+	t.Setenv("RINB_LANG", "zh-CN")
 	for _, c := range []struct {
 		name string
 		keys []key
@@ -43,5 +44,15 @@ func TestPromptSafety(t *testing.T) {
 	t.Setenv("RIN_MCP", "1")
 	if Interactive() || Ask("test", "test") {
 		t.Fatal("MCP confirmation")
+	}
+}
+
+func TestLocalizedChoice(t *testing.T) {
+	for tag, label := range map[string]string{"de-DE": "> [ No ] (default)", "zh-HK": "> [ 否 ]（默認）", "zh-TW": "> [ 否 ]（預設）"} {
+		t.Setenv("RINB_LANG", tag)
+		var b bytes.Buffer
+		if selectOption(&b, "", "", func() key { return enter }, false) || !strings.Contains(b.String(), label) {
+			t.Fatal(tag, b.String())
+		}
 	}
 }

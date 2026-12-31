@@ -20,7 +20,7 @@ def exercise(keys, confirm):
         process = subprocess.Popen(
             [str(Path(sys.argv[1]).resolve()), "-lc", 'rm "文件 1.txt" "文件 2.txt"'],
             cwd=work, stdin=slave, stdout=slave, stderr=slave,
-            env=dict(os.environ, NO_COLOR="1"),
+            env=dict(os.environ, RINB_LANG="zh-CN", NO_COLOR="1"),
         )
         try:
             prompt = b""

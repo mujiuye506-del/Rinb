@@ -2,6 +2,14 @@
 $ErrorActionPreference = 'Stop'
 $a = ConvertFrom-Json -InputObject $env:RINB_ARGS -NoEnumerate
 if ($env:RIN_MCP -eq '1') {throw 'Interactive desktop required'}
+function Get-Text($en, $cn, $tw, $hk) {
+    switch ($env:RINB_UI) {
+        'zh-CN' { $cn }
+        'zh-TW' { $tw }
+        'zh-HK' { $hk }
+        default { $en }
+    }
+}
 function Show-SafeText([string]$Text) {
     $Text -replace '[\p{Cf}\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]', '?'
 }
@@ -46,16 +54,16 @@ switch ($a[0]) {
                 if ([Console]::IsInputRedirected -or [Console]::IsOutputRedirected) {throw 'Interactive console required'}
                 $items = [Collections.Generic.List[string]]::new()
                 while ($true) {
-                    Write-Host 'Rinb 剪贴板 · 仅本次会话，退出即丢弃列表'
+                    Write-Host (Get-Text 'Rinb clipboard · session only, list discarded on exit' 'Rinb 剪贴板 · 仅本次会话，退出即丢弃列表' 'Rinb 剪貼簿 · 僅本次會話，退出即丟棄列表' 'Rinb 剪貼板 · 僅本次會話，退出即丟棄列表')
                     for ($i=0; $i -lt $items.Count; $i++) {
                         $preview = $items[$i].Substring(0,[math]::Min(42,$items[$i].Length))
                         Write-Host ("{0,2}  {1}" -f ($i+1),(Show-SafeText ($preview -replace '\s+',' ')))
                     }
-                    $key = Read-Host '[S] 收藏当前文本  [编号] 复制  [D 编号] 移除  [C] 清空列表  [Q] 退出'
+                    $key = Read-Host (Get-Text '[S] Save current text  [number] Copy  [D number] Remove  [C] Clear list  [Q] Quit' '[S] 收藏当前文本  [编号] 复制  [D 编号] 移除  [C] 清空列表  [Q] 退出' '[S] 收藏當前文本  [編號] 複製  [D 編號] 移除  [C] 清空列表  [Q] 退出' '[S] 收藏當前文本  [編號] 複製  [D 編號] 移除  [C] 清空列表  [Q] 退出')
                     if (!$key -or $key -eq 'q') {break}
                     if ($key -eq 's') {
                         $value = Get-Clipboard -Raw
-                        if (!$value -or $value.Length -gt 65536) {Write-Warning '仅支持 1 到 65536 字符的文本';continue}
+                        if (!$value -or $value.Length -gt 65536) {Write-Warning (Get-Text 'Text must contain 1 to 65536 characters' '仅支持 1 到 65536 字符的文本' '僅支援 1 到 65536 字元的文本' '僅支持 1 到 65536 字符的文本');continue}
                         [void]$items.Remove($value)
                         $items.Insert(0,$value)
                         if ($items.Count -gt 20) {$items.RemoveAt(20)}

@@ -3,11 +3,12 @@ package main
 import (
 	"errors"
 	"fmt"
+	"golang.org/x/sys/windows"
 	"path/filepath"
 	"sort"
 	"unsafe"
 
-	"golang.org/x/sys/windows"
+	"rinb/internal/locale"
 	"rinb/internal/manage"
 )
 
@@ -80,7 +81,7 @@ func run(r manage.Request) error {
 		return err
 	}
 	if r.Action == "status" && len(rows) == 0 {
-		return errors.New("找不到可见的服务，请用 service search 查询服务名")
+		return errors.New(locale.T("找不到可见的服务，请用 service search 查询服务名"))
 	}
 	if r.JSON {
 		return manage.JSON(rows)

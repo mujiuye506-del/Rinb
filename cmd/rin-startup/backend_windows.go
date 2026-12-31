@@ -3,12 +3,13 @@ package main
 import (
 	"errors"
 	"fmt"
+	"golang.org/x/sys/windows"
+	"golang.org/x/sys/windows/registry"
 	"os"
 	"sort"
 	"strings"
 
-	"golang.org/x/sys/windows"
-	"golang.org/x/sys/windows/registry"
+	"rinb/internal/locale"
 	"rinb/internal/manage"
 )
 
@@ -93,7 +94,7 @@ func run(r manage.Request) error {
 	if r.JSON {
 		return manage.JSON(rows)
 	}
-	fmt.Println("登录启动登记（启用状态请用 startup open 核对）")
+	fmt.Println(locale.T("登录启动登记（启用状态请用 startup open 核对）"))
 	fmt.Printf("%-16s %s\n", "SOURCE", "NAME")
 	for _, s := range rows {
 		fmt.Printf("%-16s %q\n", s.Source, s.Name)

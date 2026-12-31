@@ -6,6 +6,8 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+
+	"rinb/internal/locale"
 )
 
 func terminal(f *os.File) bool {
@@ -14,7 +16,7 @@ func terminal(f *os.File) bool {
 }
 
 func confirm(title, body string) bool {
-	fmt.Fprintf(os.Stderr, "%s\n%s\n输入 YES 确认，其他输入取消 > ", title, body)
+	fmt.Fprintf(os.Stderr, locale.T("%s\n%s\n输入 YES 确认，其他输入取消 > "), title, body)
 	line, err := bufio.NewReader(os.Stdin).ReadString('\n')
 	return err == nil && line == "YES\n"
 }

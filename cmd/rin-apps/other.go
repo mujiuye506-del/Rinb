@@ -2,9 +2,13 @@
 
 package main
 
-import "errors"
+import (
+	"errors"
 
-var unsupported = errors.New("rin-apps 需要 Windows")
+	"rinb/internal/locale"
+)
+
+var unsupported = errors.New(locale.T("rin-apps 需要 Windows"))
 
 func inventory() ([]app, error) { return nil, unsupported }
 func uninstall(app) error       { return unsupported }

@@ -7,10 +7,12 @@ import (
 	"os/exec"
 	"os/signal"
 	"time"
+
+	"rinb/internal/locale"
 )
 
-const version = "0.4.1"
-const help = "Rinb · Rin Bash " + version + "\nrinb doctor | packages | shell | mcp --root ABSOLUTE_DIR | [-cwd DIR] [-timeout 30s] -lc 'command' [args...]\nrinb touch | mkdir | rm | rmdir | ps | pstree | pgrep | pkill | why | lsof | remove | service | startup | admin [args...]\nrinb lsblk | df | du | lscpu | lsusb | lspci | free | uptime | uname | top | which | path | env | compress | extract | open | clip | notify | update | settings"
+const version = "0.4.2"
+const help = "Rinb · Rin Bash " + version + "\nrinb doctor | packages | shell | mcp --root ABSOLUTE_DIR | [-cwd DIR] [-timeout 30s] -lc 'command' [args...]\nrinb touch | mkdir | rm | rmdir | ps | pstree | pgrep | pkill | why | lsof | remove | service | startup | admin [args...]\nrinb lsblk | df | du | lscpu | lsusb | lspci | free | uptime | uname | top | which | path | env | compress | extract | open | clip | notify | update | settings | pkg [list|install|update|uninstall] [NAME...]"
 
 func main() {
 	code, err := run(os.Args[1:])
@@ -30,6 +32,16 @@ func run(args []string) (int, error) {
 	}
 	if args[0] == "--help" {
 		fmt.Println(help)
+		return 0, nil
+	}
+	if args[0] == "language" {
+		fmt.Println(locale.Language())
+		return 0, nil
+	}
+	if args[0] == "pkg" {
+		if err := packageCommand(args[1:]); err != nil {
+			return 1, err
+		}
 		return 0, nil
 	}
 	if args[0] == "update" {

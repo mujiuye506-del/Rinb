@@ -6,6 +6,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+
+	"rinb/internal/locale"
 )
 
 func packageFor(name string) string {
@@ -41,7 +43,7 @@ func runPackage(name string, args []string) (int, error) {
 		return 125, err
 	}
 	if !file(path) {
-		return 127, fmt.Errorf("未安装 %s，请将相应包解压至 rinb 所在目录", name)
+		return 127, fmt.Errorf(locale.T("未安装 %s，请将相应包解压至 rinb 所在目录"), name)
 	}
 	cmd := exec.Command(path, args...)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr

@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"rinb/internal/locale"
 )
 
 type Confirm func(title, body string) bool
@@ -15,7 +17,7 @@ func Interactive() bool {
 
 func Ask(title, body string) bool {
 	if !Interactive() || len(body) > 3000 || strings.Count(body, "\n") > 24 {
-		fmt.Fprintln(os.Stderr, "需要交互终端且目标清单必须能完整显示，请缩小范围。")
+		fmt.Fprintln(os.Stderr, locale.T("需要交互终端且目标清单必须能完整显示，请缩小范围。"))
 		return false
 	}
 	return confirm(title, body)

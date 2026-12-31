@@ -2,9 +2,13 @@
 
 package main
 
-import "errors"
+import (
+	"errors"
 
-var unsupported = errors.New("rin-proc 需要 Windows")
+	"rinb/internal/locale"
+)
+
+var unsupported = errors.New(locale.T("rin-proc 需要 Windows"))
 
 func snapshot() ([]process, error) { return nil, unsupported }
 func stop(process) error           { return unsupported }

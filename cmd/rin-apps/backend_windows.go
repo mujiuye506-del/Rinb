@@ -3,13 +3,14 @@ package main
 import (
 	"errors"
 	"fmt"
+	"golang.org/x/sys/windows"
+	"golang.org/x/sys/windows/registry"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 
-	"golang.org/x/sys/windows"
-	"golang.org/x/sys/windows/registry"
+	"rinb/internal/locale"
 )
 
 const uninstallKey = "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall"
@@ -61,10 +62,10 @@ func inventory() ([]app, error) {
 // Do not read or execute arbitrary registry UninstallString values.
 func uninstall(a app) error {
 	if windows.GetCurrentProcessToken().IsElevated() {
-		return errors.New("请在非管理员终端中操作，按需由系统请求 UAC")
+		return errors.New(locale.T("请在非管理员终端中操作，按需由系统请求 UAC"))
 	}
 	if strings.HasPrefix(a.Code, "-") || strings.HasPrefix(a.Name, "-") {
-		return errors.New("无法安全传递应用标识")
+		return errors.New(locale.T("无法安全传递应用标识"))
 	}
 	local, err := windows.KnownFolderPath(windows.FOLDERID_LocalAppData, 0)
 	if err != nil {
@@ -72,7 +73,7 @@ func uninstall(a app) error {
 	}
 	exe := filepath.Join(local, "Microsoft", "WindowsApps", "winget.exe")
 	if _, err = os.Stat(exe); err != nil {
-		return fmt.Errorf("找不到 WinGet 执行别名: %w", err)
+		return fmt.Errorf(locale.T("找不到 WinGet 执行别名: %w"), err)
 	}
 	cmd := exec.Command(exe, "uninstall", "--name", a.Name, "--product-code", a.Code, "--exact", "--interactive")
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr

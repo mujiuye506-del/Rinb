@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+
+	"rinb/internal/locale"
 )
 
 type shell struct{ bash, env, rc, msystem string }
@@ -112,7 +114,7 @@ func (s shell) command(dir string, interactive bool, script string, args ...stri
 	}
 	cmd := exec.Command(s.bash, flags...)
 	cmd.Dir = dir
-	cmd.Env = append(cmd.Environ(), "RIN_ENV="+posix(s.env), "BASH_ENV=$RIN_ENV", "ENV=", "LET_USE_BASH=")
+	cmd.Env = append(cmd.Environ(), "RINB_UI="+locale.Language(), "RIN_ENV="+posix(s.env), "BASH_ENV=$RIN_ENV", "ENV=", "LET_USE_BASH=")
 	if runtime.GOOS == "windows" {
 		cmd.Env = append(cmd.Env, "PATH="+nativePath(os.Getenv("PATH")), "MSYSTEM="+s.msystem, "CHERE_INVOKING=1", "SHELL=/usr/bin/bash")
 		if os.Getenv("HOME") == "" {

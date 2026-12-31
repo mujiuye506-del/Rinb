@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"rinb/internal/dialog"
+	"rinb/internal/locale"
 )
 
 type process struct {
@@ -95,7 +96,7 @@ func tree(list []process) {
 func parsePID(s string) (uint32, error) {
 	n, err := strconv.ParseUint(s, 10, 32)
 	if err != nil || n == 0 {
-		return 0, errors.New("PID 必须是正整数")
+		return 0, errors.New(locale.T("PID 必须是正整数"))
 	}
 	return uint32(n), nil
 }
@@ -141,14 +142,14 @@ func selectProcesses(list []process, a []string, stopOne func(process) error) er
 		}
 	}
 	if len(matched) == 0 {
-		return errors.New("没有匹配进程")
+		return errors.New(locale.T("没有匹配进程"))
 	}
 	show(matched)
 	if !kill || dry {
 		return nil
 	}
 	if len(matched) != 1 {
-		return errors.New("有多个同名进程，请改用 pkill --pid PID")
+		return errors.New(locale.T("有多个同名进程，请改用 pkill --pid PID"))
 	}
 	return stopOne(matched[0])
 }

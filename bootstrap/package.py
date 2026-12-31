@@ -15,10 +15,10 @@ def go(*args):
 os.chdir(Path(__file__).resolve().parents[1])
 dist = Path("dist")
 dist.mkdir(exist_ok=True)
-RELEASE_VERSION = "0.4.1"
+RELEASE_VERSION = "0.4.2"
 extensions = ("proc", "apps", "service", "startup", "admin", "archive")
 scripts = ("disk", "hardware", "system", "desktop")
-programs = {"rinb": ".", "rin-files": "./cmd/rin-files",
+programs = {"rin-files": "./cmd/rin-files",
             **{f"rin-{key}": f"./cmd/rin-{key}" for key in extensions}}
 for name, package in programs.items():
     go("build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w",
@@ -80,14 +80,16 @@ def release(kind, tools, base=False, modules=()):
     archive.with_suffix(".zip.sha256").write_text(
         f"{digest}  {archive.name}\n", encoding="ascii")
     print(archive, digest)
+    return f"{kind}:{archive.stat().st_size}:{digest}"
 
 
+# The launcher authenticates individual extension downloads, including offline ZIPs.
+pins = [release(key, ["rin-" + key]) for key in extensions]
+pins.extend(release(key, [], modules=[key]) for key in scripts)
+go("build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w -X main.packagePins=" + ",".join(pins),
+   "-o", str(dist / "rinb.exe"), ".")
 release("base", ["rinb", "rin-files"], base=True)
-for key in extensions:
-    release(key, ["rin-" + key])
-for key in scripts:
-    release(key, [], modules=[key])
-release("full", list(programs), base=True, modules=scripts)
+release("full", ["rinb", *programs], base=True, modules=scripts)
 sums = sorted(dist.glob(f"Rinb-{RELEASE_VERSION}-*-windows-x64.zip.sha256"))
 (dist / "SHA256SUMS").write_text("".join(p.read_text(encoding="ascii") for p in sums),
                                 encoding="ascii", newline="\n")

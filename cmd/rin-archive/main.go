@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"rinb/internal/dialog"
+	"rinb/internal/locale"
 )
 
 func main() { dialog.Exit(run(os.Args[1:])) }
@@ -28,7 +29,7 @@ func run(a []string) error {
 			}
 		}
 		if ext == "" {
-			return errors.New("支持 .zip、.tar.gz 和 .tgz")
+			return errors.New(locale.T("支持 .zip、.tar.gz 和 .tgz"))
 		}
 		if a[0] == "compress" && len(a) > 2 {
 			return pack(name, a[2:], ext == ".zip")
@@ -76,7 +77,7 @@ func pack(name string, inputs []string, isZip bool) (err error) {
 			return e
 		}
 		if filepath.Dir(root) == root {
-			return errors.New("请选择目录或文件，不能直接打包整个盘")
+			return errors.New(locale.T("请选择目录或文件，不能直接打包整个盘"))
 		}
 		base := filepath.Dir(root)
 		e = filepath.WalkDir(root, func(path string, d fs.DirEntry, e error) error {
@@ -91,7 +92,7 @@ func pack(name string, inputs []string, isZip bool) (err error) {
 				return nil
 			}
 			if !info.IsDir() && !info.Mode().IsRegular() {
-				return fmt.Errorf("不支持链接或特殊文件 %q", path)
+				return fmt.Errorf(locale.T("不支持链接或特殊文件 %q"), path)
 			}
 			rel, e := filepath.Rel(base, path)
 			if e != nil {
@@ -99,7 +100,7 @@ func pack(name string, inputs []string, isZip bool) (err error) {
 			}
 			key := strings.ToLower(rel)
 			if used[key] {
-				return fmt.Errorf("重复归档路径 %q", rel)
+				return fmt.Errorf(locale.T("重复归档路径 %q"), rel)
 			}
 			used[key] = true
 			rel = filepath.ToSlash(rel)
@@ -151,10 +152,10 @@ func pack(name string, inputs []string, isZip bool) (err error) {
 
 func extract(name, to string, isZip bool) error {
 	if to == "" {
-		return errors.New("请指定解压目录")
+		return errors.New(locale.T("请指定解压目录"))
 	}
 	if _, e := os.Lstat(to); !errors.Is(e, os.ErrNotExist) {
-		return fmt.Errorf("请选择新的目录 %q", to)
+		return fmt.Errorf(locale.T("请选择新的目录 %q"), to)
 	}
 	temp, err := os.MkdirTemp(filepath.Dir(filepath.Clean(to)), ".rinb-extract-")
 	if err != nil {
@@ -176,7 +177,7 @@ func extract(name, to string, isZip bool) error {
 		}
 		name = strings.TrimPrefix(name, "./")
 		if count > 100000 || !fs.ValidPath(name) || strings.ContainsAny(name, "\\:") || name == "." || info.Size() < 0 || info.Size() > left {
-			return fmt.Errorf("非法路径或超出解压限制 %q", name)
+			return fmt.Errorf(locale.T("非法路径或超出解压限制 %q"), name)
 		}
 		path, e := filepath.Localize(name)
 		if e != nil {
@@ -186,7 +187,7 @@ func extract(name, to string, isZip bool) error {
 			return root.MkdirAll(path, 0700)
 		}
 		if !info.Mode().IsRegular() {
-			return fmt.Errorf("拒绝链接或特殊文件 %q", name)
+			return fmt.Errorf(locale.T("拒绝链接或特殊文件 %q"), name)
 		}
 		if e = root.MkdirAll(filepath.Dir(path), 0700); e != nil {
 			return e
@@ -200,7 +201,7 @@ func extract(name, to string, isZip bool) error {
 			return err
 		}
 		if n != info.Size() {
-			return errors.New("文件大小不匹配")
+			return errors.New(locale.T("文件大小不匹配"))
 		}
 		left -= n
 		return nil
@@ -242,14 +243,14 @@ func extract(name, to string, isZip bool) error {
 				return e
 			}
 			if h.Typeflag != tar.TypeDir && h.Typeflag != tar.TypeReg {
-				return errors.New("不支持链接或特殊条目")
+				return errors.New(locale.T("不支持链接或特殊条目"))
 			}
 			if e = write(h.Name, h.FileInfo(), t); e != nil {
 				return e
 			}
 		}
 		if n, e := io.Copy(io.Discard, io.LimitReader(g, 1<<20)); e != nil || n >= 1<<20 {
-			return errors.New("gzip 尾部无效")
+			return errors.New(locale.T("gzip 尾部无效"))
 		}
 	}
 	if err = root.Close(); err != nil {

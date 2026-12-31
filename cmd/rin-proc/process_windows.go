@@ -3,13 +3,14 @@ package main
 import (
 	"errors"
 	"fmt"
+	"golang.org/x/sys/windows"
 	"os"
 	"path/filepath"
 	"strings"
 	"unsafe"
 
-	"golang.org/x/sys/windows"
 	"rinb/internal/dialog"
+	"rinb/internal/locale"
 )
 
 func snapshot() ([]process, error) {
@@ -42,19 +43,19 @@ func image(h windows.Handle) (string, error) {
 func explain(id uint32) error {
 	h, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, id)
 	if err != nil {
-		return fmt.Errorf("PID %d 无法读取进程信息: %w", id, err)
+		return fmt.Errorf(locale.T("PID %d 无法读取进程信息: %w"), id, err)
 	}
 	defer windows.CloseHandle(h)
 	path, err := image(h)
 	if err != nil {
 		return err
 	}
-	fmt.Printf("PID %d  程序 %q\n", id, path)
+	fmt.Printf(locale.T("PID %d  程序 %q\n"), id, path)
 	if err := eligible(h, id); err != nil {
-		fmt.Println("pkill 限制或查询失败:", err)
+		fmt.Println(locale.T("pkill 限制或查询失败:"), err)
 		return nil
 	}
-	fmt.Println("当前用户和会话的普通进程，系统仍可能拒绝结束请求。")
+	fmt.Println(locale.T("当前用户和会话的普通进程，系统仍可能拒绝结束请求。"))
 	return nil
 }
 
@@ -62,7 +63,7 @@ var critical = windows.NewLazySystemDLL("kernel32.dll").NewProc("IsProcessCritic
 
 func eligible(h windows.Handle, id uint32) error {
 	if id <= 4 || id == uint32(os.Getpid()) || id == uint32(os.Getppid()) {
-		return errors.New("跳过系统进程、自身和父进程")
+		return errors.New(locale.T("跳过系统进程、自身和父进程"))
 	}
 	var session, own uint32
 	if err := windows.ProcessIdToSessionId(id, &session); err != nil {
@@ -72,7 +73,7 @@ func eligible(h windows.Handle, id uint32) error {
 		return err
 	}
 	if session == 0 || session != own {
-		return errors.New("跳过服务与其他会话")
+		return errors.New(locale.T("跳过服务与其他会话"))
 	}
 	var token windows.Token
 	if err := windows.OpenProcessToken(h, windows.TOKEN_QUERY, &token); err != nil {
@@ -88,7 +89,7 @@ func eligible(h windows.Handle, id uint32) error {
 		return err
 	}
 	if !user.User.Sid.Equals(me.User.Sid) || token.IsElevated() {
-		return errors.New("跳过其他用户或已提升权限的进程")
+		return errors.New(locale.T("跳过其他用户或已提升权限的进程"))
 	}
 	var flag int32
 	ok, _, e := critical.Call(uintptr(h), uintptr(unsafe.Pointer(&flag)))
@@ -96,7 +97,7 @@ func eligible(h windows.Handle, id uint32) error {
 		return e
 	}
 	if flag != 0 {
-		return errors.New("跳过关键进程")
+		return errors.New(locale.T("跳过关键进程"))
 	}
 	return nil
 }
@@ -116,13 +117,13 @@ func terminate(p process, ask dialog.Confirm) error {
 		return err
 	}
 	if !strings.EqualFold(filepath.Base(path), p.name) {
-		return errors.New("进程已变化，请重新查询")
+		return errors.New(locale.T("进程已变化，请重新查询"))
 	}
 	if err = eligible(h, p.pid); err != nil {
 		return err
 	}
-	if !ask("Rinb · 结束进程", fmt.Sprintf("强制结束 PID %d\n%s\n未保存的内容可能丢失。是否继续？", p.pid, dialog.Path(path))) {
-		return errors.New("已取消")
+	if !ask(locale.T("Rinb · 结束进程"), fmt.Sprintf(locale.T("强制结束 PID %d\n%s\n未保存的内容可能丢失。是否继续？"), p.pid, dialog.Path(path))) {
+		return errors.New(locale.T("已取消"))
 	}
 	if err = windows.TerminateProcess(h, 1); err != nil {
 		return err
@@ -132,8 +133,8 @@ func terminate(p process, ask dialog.Confirm) error {
 		return err
 	}
 	if status != windows.WAIT_OBJECT_0 {
-		return fmt.Errorf("PID %d 尚未确认退出", p.pid)
+		return fmt.Errorf(locale.T("PID %d 尚未确认退出"), p.pid)
 	}
-	fmt.Printf("PID %d 已退出\n", p.pid)
+	fmt.Printf(locale.T("PID %d 已退出\n"), p.pid)
 	return nil
 }

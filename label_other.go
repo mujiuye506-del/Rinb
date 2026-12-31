@@ -2,11 +2,15 @@
 
 package main
 
-import "os"
+import (
+	"os"
+
+	"rinb/internal/locale"
+)
 
 func identityLabel() string {
 	if os.Geteuid() == 0 {
-		return "以管理员身份执行"
+		return locale.T("以管理员身份执行")
 	}
-	return "以用户身份执行"
+	return locale.T("以用户身份执行")
 }

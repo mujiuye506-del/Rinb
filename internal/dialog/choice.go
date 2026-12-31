@@ -6,6 +6,8 @@ import (
 	"os"
 	"strconv"
 	"strings"
+
+	"rinb/internal/locale"
 )
 
 // Quote paths without doubling Windows separators. Control characters and
@@ -29,7 +31,7 @@ const (
 )
 
 func selectOption(w io.Writer, title, body string, read func() key, color bool) bool {
-	if _, err := fmt.Fprintf(w, "\n%s\n%s\n左右键或 Y/N 选择，回车确认，Esc 取消\n", title, body); err != nil {
+	if _, err := fmt.Fprintf(w, locale.T("\n%s\n%s\n左右键或 Y/N 选择，回车确认，Esc 取消\n"), title, body); err != nil {
 		return false
 	}
 	selected := false
@@ -43,7 +45,7 @@ func selectOption(w io.Writer, title, body string, read func() key, color bool) 
 		return "> " + label
 	}
 	for {
-		if _, err := fmt.Fprintf(w, "\r%s    %s（默认） ", paint("[ 是 ]", selected), paint("[ 否 ]", !selected)); err != nil {
+		if _, err := fmt.Fprintf(w, locale.T("\r%s    %s（默认） "), paint(locale.T("[ 是 ]"), selected), paint(locale.T("[ 否 ]"), !selected)); err != nil {
 			return false
 		}
 		switch read() {

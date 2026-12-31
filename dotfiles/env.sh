@@ -43,14 +43,6 @@ if [ -n "${RIN_ENV:-}" ]; then
     # Never silently fall back to an unconfirmed rm.
     rm() { _rin_tool rin-files rm "$@"; }
     rmdir() { _rin_tool rin-files rmdir "$@"; }
-    if [ -f "$_rin_dir/rin-proc$_rin_suffix" ]; then
-        ps() { _rin_tool rin-proc ps "$@"; }
-        pstree() { _rin_tool rin-proc pstree "$@"; }
-        pgrep() { _rin_tool rin-proc pgrep "$@"; }
-        pkill() { _rin_tool rin-proc pkill "$@"; }
-        why() { _rin_tool rin-proc why "$@"; }
-        lsof() { _rin_tool rin-proc lsof "$@"; }
-    fi
     service() { _rin_tool rin-service service "$@"; }
     startup() { _rin_tool rin-startup startup "$@"; }
     admin() { _rin_tool rin-admin admin "$@"; }
@@ -64,30 +56,65 @@ if [ -n "${RIN_ENV:-}" ]; then
     path() { printf '%s\n' "$PATH" | tr ':' '\n'; }
     compress() { _rin_tool rin-archive compress "$@"; }
     extract() { _rin_tool rin-archive extract "$@"; }
-    if [ -f "$_rin_dir/tools/disk.ps1" ]; then
-        lsblk() { rinb lsblk "$@"; }
-        df() { rinb df "$@"; }
-    fi
-    if [ -f "$_rin_dir/tools/hardware.ps1" ]; then
-        lscpu() { rinb lscpu "$@"; }
-        lsusb() { rinb lsusb "$@"; }
-        lspci() { rinb lspci "$@"; }
-    fi
-    if [ -f "$_rin_dir/tools/system.ps1" ]; then
-        free() { rinb free "$@"; }
-        uptime() { rinb uptime "$@"; }
-        top() { rinb top "$@"; }
-        # Preserve the runtime identity expected by POSIX build scripts.
-        uname() {
-            case "${1:-}" in
-                ''|-a) rinb uname "$@" ;;
-                *) command uname "$@" ;;
-            esac
-        }
-    fi
-    if [ -f "$_rin_dir/tools/desktop.ps1" ]; then
-        clip() { rinb clip "$@"; }
-        open() { rinb open "$@"; }
-        notify() { rinb notify "$@"; }
-    fi
+    pkg() {
+        rinb pkg "$@" || return
+        _rinb_sync_packages
+    }
+    _rinb_sync_packages() {
+        if [ -f "$_rin_dir/rin-proc$_rin_suffix" ]; then
+            ps() { _rin_tool rin-proc ps "$@"; }
+            pstree() { _rin_tool rin-proc pstree "$@"; }
+            pgrep() { _rin_tool rin-proc pgrep "$@"; }
+            pkill() { _rin_tool rin-proc pkill "$@"; }
+            why() { _rin_tool rin-proc why "$@"; }
+            lsof() { _rin_tool rin-proc lsof "$@"; }
+            _rinb_active_proc=1
+        elif [ "${_rinb_active_proc:-}" = 1 ]; then
+            unset -f ps pstree pgrep pkill why lsof
+            unset _rinb_active_proc
+        fi
+        if [ -f "$_rin_dir/tools/disk.ps1" ]; then
+            lsblk() { rinb lsblk "$@"; }
+            df() { rinb df "$@"; }
+            _rinb_active_disk=1
+        elif [ "${_rinb_active_disk:-}" = 1 ]; then
+            unset -f lsblk df
+            unset _rinb_active_disk
+        fi
+        if [ -f "$_rin_dir/tools/hardware.ps1" ]; then
+            lscpu() { rinb lscpu "$@"; }
+            lsusb() { rinb lsusb "$@"; }
+            lspci() { rinb lspci "$@"; }
+            _rinb_active_hardware=1
+        elif [ "${_rinb_active_hardware:-}" = 1 ]; then
+            unset -f lscpu lsusb lspci
+            unset _rinb_active_hardware
+        fi
+        if [ -f "$_rin_dir/tools/system.ps1" ]; then
+            free() { rinb free "$@"; }
+            uptime() { rinb uptime "$@"; }
+            top() { rinb top "$@"; }
+            # Preserve the runtime identity expected by POSIX build scripts.
+            uname() {
+                case "${1:-}" in
+                    ''|-a) rinb uname "$@" ;;
+                    *) command uname "$@" ;;
+                esac
+            }
+            _rinb_active_system=1
+        elif [ "${_rinb_active_system:-}" = 1 ]; then
+            unset -f free uptime top uname
+            unset _rinb_active_system
+        fi
+        if [ -f "$_rin_dir/tools/desktop.ps1" ]; then
+            clip() { rinb clip "$@"; }
+            open() { rinb open "$@"; }
+            notify() { rinb notify "$@"; }
+            _rinb_active_desktop=1
+        elif [ "${_rinb_active_desktop:-}" = 1 ]; then
+            unset -f clip open notify
+            unset _rinb_active_desktop
+        fi
+    }
+    _rinb_sync_packages
 fi

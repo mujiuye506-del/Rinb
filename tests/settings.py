@@ -5,7 +5,7 @@ import pexpect
 
 with tempfile.TemporaryDirectory() as tmp:
     def launch():
-        child = pexpect.spawn(os.path.abspath('./rinb'), args=['shell'], cwd=tmp, env=dict(os.environ, HOME=tmp, XDG_CONFIG_HOME=tmp,
+        child = pexpect.spawn(os.path.abspath('./rinb'), args=['shell'], cwd=tmp, env=dict(os.environ, RINB_LANG="zh-CN", HOME=tmp, XDG_CONFIG_HOME=tmp,
                               TERM='xterm'), encoding='utf-8', timeout=5)
         child.expect_exact('身份执行')
         child.expect(r' [#$] ')
