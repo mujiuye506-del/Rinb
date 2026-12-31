@@ -8,11 +8,12 @@ import (
 	"os/signal"
 	"time"
 
+	"rinb/internal/dialog"
 	"rinb/internal/locale"
 )
 
-const version = "0.4.2"
-const help = "Rinb · Rin Bash " + version + "\nrinb doctor | packages | shell | mcp --root ABSOLUTE_DIR | [-cwd DIR] [-timeout 30s] -lc 'command' [args...]\nrinb touch | mkdir | rm | rmdir | ps | pstree | pgrep | pkill | why | lsof | remove | service | startup | admin [args...]\nrinb lsblk | df | du | lscpu | lsusb | lspci | free | uptime | uname | top | which | path | env | compress | extract | open | clip | notify | update | settings | pkg [list|install|update|uninstall] [NAME...]"
+const version = "0.4.3"
+const help = "Rinb · Rin Bash " + version + "\nrinb doctor | language | packages | shell | mcp --root ABSOLUTE_DIR | [-cwd DIR] [-timeout 30s] -lc 'command' [args...]\nrinb touch | mkdir | rm | rmdir | ps | pstree | pgrep | pkill | why | lsof | remove | service | startup | admin [args...]\nrinb lsblk | df | du | lscpu | lsusb | lspci | free | uptime | uname | top | which | path | env | compress | extract | open | clip | notify | update | settings | pkg [list|install|update|uninstall] [NAME...]"
 
 func main() {
 	code, err := run(os.Args[1:])
@@ -35,7 +36,22 @@ func run(args []string) (int, error) {
 		return 0, nil
 	}
 	if args[0] == "language" {
-		fmt.Println(locale.Language())
+		switch {
+		case len(args) == 1:
+			fmt.Println(locale.Language())
+		case len(args) == 2 && args[1] == "--preference":
+			fmt.Println(locale.Preference())
+		case len(args) == 3 && args[1] == "--set":
+			if !dialog.Interactive() {
+				return 1, fmt.Errorf("%s", locale.T("需要交互终端"))
+			}
+			if e := locale.SavePreference(args[2]); e != nil {
+				return 1, e
+			}
+			fmt.Println(locale.Resolve(args[2]))
+		default:
+			return 2, fmt.Errorf("language [--preference | --set auto|en|zh-CN|zh-TW|zh-HK]")
+		}
 		return 0, nil
 	}
 	if args[0] == "pkg" {

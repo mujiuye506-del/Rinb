@@ -1,26 +1,26 @@
-<img src="https://raw.githubusercontent.com/mujiuye506-del/Rinb/v0.4.2/assets/Rinb.png" width="96" height="96" alt="Rinb">
+<img src="https://raw.githubusercontent.com/mujiuye506-del/Rinb/v0.4.3/assets/Rinb.png" width="96" height="96" alt="Rinb">
 
-# Rinb · Rin Bash 0.4.2
+# Rinb · Rin Bash 0.4.3
 
 Windows 11 x64 的轻量命令行工具。让 PowerShell、Windows Terminal 和经批准的 AI 工具调用同一套 Git Bash。无需 WSL。启动器只设置子进程环境。首次试用无需管理员权限，不安装依赖，不改系统 PATH、用户启动文件或代理设置。
 
-[下载 Windows x64 预发布版](https://github.com/mujiuye506-del/Rinb/releases/tag/v0.4.2) · [MIT 许可](LICENSE)
+[下载 Windows x64 预发布版](https://github.com/mujiuye506-del/Rinb/releases/tag/v0.4.3) · [MIT 许可](LICENSE)
 
-第一次使用只需下载 [基础包 base](https://github.com/mujiuye506-del/Rinb/releases/download/v0.4.2/Rinb-0.4.2-base-windows-x64.zip)。GitHub 自动生成的 Source code 需要自行编译。可用 PowerShell 的 Get-FileHash 核对发行页 SHA256SUMS 中对应的文件。
+第一次使用只需下载 [基础包 base](https://github.com/mujiuye506-del/Rinb/releases/download/v0.4.3/Rinb-0.4.3-base-windows-x64.zip)。GitHub 自动生成的 Source code 需要自行编译。可用 PowerShell 的 Get-FileHash 核对发行页 SHA256SUMS 中对应的文件。
 
 ## English quick start
 
-Download the [Windows x64 base ZIP](https://github.com/mujiuye506-del/Rinb/releases/download/v0.4.2/Rinb-0.4.2-base-windows-x64.zip) and extract it to a trusted folder. Install Git for Windows x64 and PowerShell 7. In PowerShell, open the extracted Rinb folder and run `.\rinb.exe doctor`, then `.\rinb.exe`. Optionally run `.\bootstrap\path.ps1 Install` once to launch with `rinb` from anywhere. Use `Remove` to undo the PATH change.
+Download the [Windows x64 base ZIP](https://github.com/mujiuye506-del/Rinb/releases/download/v0.4.3/Rinb-0.4.3-base-windows-x64.zip) and extract it to a trusted folder. Install Git for Windows x64 and PowerShell 7. In PowerShell, open the extracted Rinb folder and run `.\rinb.exe doctor`, then `.\rinb.exe`. Optionally run `.\bootstrap\path.ps1 Install` once to launch with `rinb` from anywhere. Use `Remove` to undo the PATH change.
 
-Enter `set -rinb` and choose **4** or run `pkg`. The offline catalog shows each extension, its commands and status. Install with `i 1 7`, update or repair with `u disk`, uninstall with `r proc`, or use `a` to upgrade the core and installed extensions together, including prereleases. Press Y then Enter to confirm. Enter alone cancels. Use `0` to go back. PowerShell equivalents include `.\rinb.exe pkg list` and `.\rinb.exe pkg install proc disk`.
+Enter `set -rinb` and choose **4** or run `pkg`. Use ↑/↓ to move, Space to toggle multiple extensions, and ←/→ to select install, update or uninstall. Press Enter to review and Esc to go back. The catalog shows ZIP sizes and a running total, even offline. On small or limited terminals the text commands remain available. Install with `i 1 7`, update or repair with `u disk`, uninstall with `r proc`, or use `a` to upgrade the core and installed extensions together, including prereleases. Press Y then Enter to confirm. Enter alone cancels. Use `0` to go back. PowerShell equivalents include `.\rinb.exe pkg list` and `.\rinb.exe pkg install proc disk`.
 
-The launcher checks the size, SHA-256 and file list of each extension for this core version. For offline installs set `$env:RINB_PACKAGE_DIR` to the folder containing matching release ZIPs. Replaced files stay in a backup folder. The [full ZIP](https://github.com/mujiuye506-del/Rinb/releases/download/v0.4.2/Rinb-0.4.2-full-windows-x64.zip) includes all ten extensions.
+The launcher checks the size, SHA-256 and file list of each extension for this core version. For offline installs set `$env:RINB_PACKAGE_DIR` to the folder containing matching release ZIPs. Replaced files stay in a backup folder. The [full ZIP](https://github.com/mujiuye506-del/Rinb/releases/download/v0.4.3/Rinb-0.4.3-full-windows-x64.zip) includes all ten extensions.
 
-Rinb follows your Windows UI language. Simplified Chinese and Traditional Chinese for Taiwan and Hong Kong have localized interfaces. All other locales use English. Set `$env:RINB_LANG = 'en'` before launching to override detection. Other choices are `zh-CN`, `zh-TW`, `zh-HK` and `auto`. Use `.\rinb.exe language` to check. The launch banner reports the current token. Rinb never elevates automatically.
+In `set -rinb` choose **7** for language settings. The default follows your Windows UI language. A manual choice takes effect immediately and persists in `%APPDATA%\rinb\language`. Choose **1** to follow the system again. Simplified Chinese and Traditional Chinese for Taiwan and Hong Kong have localized interfaces. All other locales use English. Set `$env:RINB_LANG = 'en'` before launching to override detection. Other choices are `zh-CN`, `zh-TW`, `zh-HK` and `auto`. Use `.\rinb.exe language` to check. The launch banner reports the current token. Rinb never elevates automatically.
 
 ## 快速开始
 
-解压基础包或 [完整包](https://github.com/mujiuye506-del/Rinb/releases/download/v0.4.2/Rinb-0.4.2-full-windows-x64.zip)，将 Rinb 文件夹放到固定的本地可信位置。准备 Git for Windows x64 和 PowerShell 7（pwsh 在 PATH 中）。在该目录打开 PowerShell 7。
+解压基础包或 [完整包](https://github.com/mujiuye506-del/Rinb/releases/download/v0.4.3/Rinb-0.4.3-full-windows-x64.zip)，将 Rinb 文件夹放到固定的本地可信位置。准备 Git for Windows x64 和 PowerShell 7（pwsh 在 PATH 中）。在该目录打开 PowerShell 7。
 
 ```powershell
 .\rinb.exe doctor
@@ -51,13 +51,17 @@ rinb
 | desktop | tools/desktop.ps1 | open、clip、notify |
 | full | 以上全部 | 一次解压即可使用 |
 
-在交互 Bash 输入 `set -rinb`，选 `4` 打开包管理器，也可直接输入 `pkg`。列表随基础包提供，不必联网。输入 `i 1 7` 同时安装 proc 和 disk，`u disk` 按当前基础包版本更新或修复 disk，`r 1` 卸载 proc。选择 `a` 检查并升级基础包及全部已安装扩展（含预发布版）。`0` 返回。确认默认选否，按 Y 再回车才会执行。包管理器不能卸载基础包。退出菜单后，当前 Bash 的短命令立即刷新。
+在交互 Bash 输入 `set -rinb`，选 `4` 打开包管理器，也可直接输入 `pkg`。列表随基础包提供，不必联网。用 ↑/↓ 移动，空格勾选或取消多个同类操作的扩展，←/→ 选择安装、更新或卸载。按回车核对清单，Esc 返回。每个扩展显示 ZIP 大小，已勾选项实时合计，卸载下载量为零。终端较小或无法处理方向键时仍可输入命令。
+
+输入 `i 1 7` 同时安装 proc 和 disk，`u disk` 按当前基础包版本更新或修复 disk，`r 1` 卸载 proc。选择 `a` 检查并升级基础包及全部已安装扩展（含预发布版）。`0` 返回。确认默认选否，按 Y 再回车才会执行。包管理器不能卸载基础包。退出菜单后，当前 Bash 的短命令立即刷新。
 
 在 PowerShell 可直接使用 `.\rinb.exe pkg list`、`.\rinb.exe pkg install proc disk`、`.\rinb.exe pkg update disk` 和 `.\rinb.exe pkg uninstall proc`。包管理器只处理 Rinb 自己的扩展，`remove` 用于卸载 Windows 应用。
 
 发布版启动器内置各扩展 ZIP 的大小和 SHA-256。默认从同版本 GitHub Release 下载，也可在启动前将 `$env:RINB_PACKAGE_DIR` 设为存放对应 ZIP 的本地目录。单包安装和更新先验证整批文件再写入，旧文件备份在安装目录下。整体升级仍需联网。自行构建请运行 `python bootstrap/package.py`，普通 `go build` 不包含扩展校验值。请勿混用不同构建的扩展 ZIP。离线也可直接解压 full。
 
-Rinb 根据 Windows 首选界面语言选择简体中文、繁体中文（台湾或香港），其余使用英文。运行 `.\rinb.exe language` 查看结果，也可在启动前用 `$env:RINB_LANG = 'zh-TW'` 临时指定 `zh-CN`、`zh-TW`、`zh-HK`、`en` 或 `auto`。命令名、JSON 字段和第三方工具的输出语言保持原样。
+在 `set -rinb` 选择 `7` 可以设置界面语言。默认选项 `1` 跟随系统，手动选择立即生效，偏好保存在当前用户的 `%APPDATA%\rinb\language`。选择 `1` 可恢复自动检测。启动时 `RINB_LANG` 环境变量优先，菜单切换会清除当前 Bash 中的临时覆盖。
+
+自动检测时，Rinb 根据 Windows 首选界面语言选择简体中文、繁体中文（台湾或香港），其余使用英文。运行 `.\rinb.exe language` 查看结果，也可在启动前用 `$env:RINB_LANG = 'zh-TW'` 临时指定 `zh-CN`、`zh-TW`、`zh-HK`、`en` 或 `auto`。命令名、JSON 字段和第三方工具的输出语言保持原样。
 
 在 PowerShell 执行 `.\rinb.exe packages` 可以检查各分包是否存在。通过 `.\rinb.exe 命令 参数` 直接调用原生工具无需启动 Git Bash。不会替换 PowerShell 的 rm、ps 等命令。下文短命令示例在 `.\rinb.exe shell` 中运行。
 

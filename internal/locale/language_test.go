@@ -9,3 +9,25 @@ func TestNormalize(t *testing.T) {
 		}
 	}
 }
+
+func TestPreference(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("APPDATA", dir)
+	t.Setenv("HOME", dir)
+	t.Setenv("XDG_CONFIG_HOME", dir)
+	if Preference() != "auto" {
+		t.Fatal("default")
+	}
+	for _, tag := range []string{"zh-CN", "zh-TW", "zh-HK", "en", "auto"} {
+		if e := SavePreference(tag); e != nil || Preference() != tag {
+			t.Fatal(tag, e)
+		}
+	}
+	if SavePreference("en\nzh-CN") == nil {
+		t.Fatal("invalid setting accepted")
+	}
+	t.Setenv("RINB_LANG", "auto")
+	if Language() != systemLanguage {
+		t.Fatal("auto")
+	}
+}

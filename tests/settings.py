@@ -52,3 +52,29 @@ with tempfile.TemporaryDirectory() as tmp:
     assert not os.path.exists(os.path.join(tmp, 'rinb/commands/mytest'))
     assert not os.path.exists(os.path.join(tmp, 'BAD'))
     print("Rinb interactive settings PASS")
+
+    # Use a fresh process after each saved preference. Do not touch real settings.
+    def settings():
+        env = dict(os.environ, HOME=tmp, XDG_CONFIG_HOME=tmp, TERM='xterm', LC_ALL='C.UTF-8')
+        env.pop("RINB_LANG", None)
+        return pexpect.spawn(os.path.abspath('./rinb'), ['settings'], cwd=tmp, env=env,
+                             encoding='utf-8', timeout=6)
+
+    for current, choice, following in [
+        ('Settings', '3', '套件管理員'), ('套件管理員', '4', '套件管理器'),
+        ('套件管理器', '2', '包管理器'), ('包管理器', '5', 'Settings'),
+        ('Settings', '1', 'Settings')
+    ]:
+        child = settings()
+        child.expect_exact(current)
+        child.sendline('7')
+        child.expect_exact('English')
+        child.sendline(choice)
+        child.expect_exact(following)
+        child.sendline('0')
+        child.expect(r' [#$] ')
+        child.sendline('exit')
+        child.expect(pexpect.EOF)
+    with open(os.path.join(tmp, 'rinb/language')) as config:
+        assert config.read().strip() == 'auto'
+    print("Saved languages and return to system default PASS")

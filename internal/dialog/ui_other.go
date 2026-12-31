@@ -20,3 +20,5 @@ func confirm(title, body string) bool {
 	line, err := bufio.NewReader(os.Stdin).ReadString('\n')
 	return err == nil && line == "YES\n"
 }
+
+func openKeyboard() *Keyboard { return nil }

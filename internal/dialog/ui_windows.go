@@ -102,3 +102,50 @@ func confirm(title, body string) (ok bool) {
 	color := out&windows.ENABLE_VIRTUAL_TERMINAL_PROCESSING != 0 && os.Getenv("NO_COLOR") == ""
 	return selectOption(os.Stderr, title, body, func() key { return readKey(in) }, color)
 }
+
+func openKeyboard() *Keyboard {
+	in, out := windows.Handle(os.Stdin.Fd()), windows.Handle(os.Stderr.Fd())
+	var input, output uint32
+	var info windows.ConsoleScreenBufferInfo
+	if windows.GetConsoleScreenBufferInfo(out, &info) != nil || windows.GetConsoleMode(in, &input) != nil || windows.GetConsoleMode(out, &output) != nil {
+		return nil
+	}
+	if windows.SetConsoleMode(out, output|windows.ENABLE_VIRTUAL_TERMINAL_PROCESSING|windows.ENABLE_PROCESSED_OUTPUT) != nil {
+		return nil
+	}
+	raw := input &^ (windows.ENABLE_ECHO_INPUT | windows.ENABLE_LINE_INPUT | windows.ENABLE_PROCESSED_INPUT | windows.ENABLE_VIRTUAL_TERMINAL_INPUT)
+	if windows.SetConsoleMode(in, raw) != nil {
+		windows.SetConsoleMode(out, output)
+		return nil
+	}
+	return &Keyboard{
+		Width: int(info.Window.Right - info.Window.Left + 1), Height: int(info.Window.Bottom - info.Window.Top + 1),
+		Close: func() { windows.SetConsoleMode(in, input); windows.SetConsoleMode(out, output) },
+		Read: func() rune {
+			for {
+				var event inputRecord
+				var count uint32
+				ok, _, _ := readConsoleInput.Call(uintptr(in), uintptr(unsafe.Pointer(&event)), 1, uintptr(unsafe.Pointer(&count)))
+				if ok == 0 || count != 1 {
+					return 0
+				}
+				if event.event != 1 || event.down == 0 {
+					continue
+				}
+				switch event.virtual {
+				case 0x26:
+					return Up
+				case 0x28:
+					return Down
+				case 0x25:
+					return Left
+				case 0x27:
+					return Right
+				}
+				if event.char != 0 {
+					return rune(event.char)
+				}
+			}
+		},
+	}
+}

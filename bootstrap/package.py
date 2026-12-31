@@ -15,7 +15,7 @@ def go(*args):
 os.chdir(Path(__file__).resolve().parents[1])
 dist = Path("dist")
 dist.mkdir(exist_ok=True)
-RELEASE_VERSION = "0.4.2"
+RELEASE_VERSION = "0.4.3"
 extensions = ("proc", "apps", "service", "startup", "admin", "archive")
 scripts = ("disk", "hardware", "system", "desktop")
 programs = {"rin-files": "./cmd/rin-files",

@@ -5,6 +5,7 @@ package locale
 import (
 	"os"
 	"strings"
+	"sync"
 )
 
 func normalize(tag string) string {
@@ -21,11 +22,21 @@ func normalize(tag string) string {
 	return "en"
 }
 
+// Each tool invocation reads the preference at most once.
+var savedLanguage = sync.OnceValue(Preference)
+
 func Language() string {
-	if override := os.Getenv("RINB_LANG"); override != "" && override != "auto" {
-		return normalize(override)
+	tag := os.Getenv("RINB_LANG")
+	if tag == "" {
+		tag = savedLanguage()
 	}
-	return systemLanguage
+	return Resolve(tag)
+}
+func Resolve(tag string) string {
+	if tag == "auto" {
+		return systemLanguage
+	}
+	return normalize(tag)
 }
 
 var systemLanguage = normalize(systemTag())

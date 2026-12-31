@@ -33,19 +33,11 @@ var catalog = []struct{ key, commands string }{
 }
 
 func listPackages(dir string) {
-	installed := selected(dir)
-	fmt.Println("\nRinb", version, " / ", locale.T("包管理器"))
-	for i, p := range catalog {
-		status := locale.T("可安装")
-		id := strconv.Itoa(i)
-		if i == 0 {
-			status = locale.T("基础包")
-			id = "-"
-		} else if slices.Contains(installed, p.key) {
-			status = locale.T("已安装")
-		}
-		fmt.Printf(" %2s  %-9s  [%s]  %s\n", id, p.key, status, p.commands)
+	fmt.Println("\nRinb", version, " / ", locale.T("包管理器"), " · ZIP")
+	for _, row := range packageRows(selected(dir), true) {
+		fmt.Println(row)
 	}
+
 }
 
 func resolveKeys(args []string) ([]string, error) {
@@ -166,7 +158,11 @@ func changePackages(dir string, args []string) error {
 		return e
 	}
 	verb := map[string]string{"install": locale.T("安装"), "update": locale.T("更新至当前基础包版本"), "uninstall": locale.T("卸载")}[action]
-	if !dialog.Ask(verb+" · "+strings.Join(keys, ", ")+" · Rinb "+version, locale.T("只修改所选扩展，原文件将备份到安装目录。")) {
+	detail := locale.T("只修改所选扩展，原文件将备份到安装目录。")
+	if action != "uninstall" {
+		detail = downloadLabel(keys) + "\n" + detail
+	}
+	if !dialog.Ask(verb+" · "+strings.Join(keys, ", ")+" · Rinb "+version, detail) {
 		return errors.New(locale.T("已取消"))
 	}
 	if e = applyPackages(dir, action, keys); e != nil {
@@ -193,20 +189,26 @@ func packageCommand(args []string) error {
 		return changePackages(dir, args)
 	}
 	reader := bufio.NewReader(os.Stdin)
+	cursor := 1
 	for {
-		listPackages(dir)
-		fmt.Print(locale.T("\n[I] 安装  [U] 更新至基础包版本  [R] 卸载  [A] 整体升级  [0] 返回\n输入操作和编号或包名，例如 i 1 7 或 u disk > "))
-		line, e := reader.ReadString('\n')
-		if e != nil {
-			return nil
+		var fields []string
+		if keyboard := dialog.OpenKeyboard(); keyboard != nil {
+			fields = choosePackages(keyboard, selected(dir), &cursor)
+		} else {
+			listPackages(dir)
+			fmt.Print(locale.T("\n[I] 安装  [U] 更新至基础包版本  [R] 卸载  [A] 整体升级  [0] 返回\n输入操作和编号或包名，例如 i 1 7 或 u disk > "))
+			line, err := reader.ReadString('\n')
+			if err != nil {
+				return nil
+			}
+			fields = strings.Fields(strings.ToLower(line))
 		}
-		fields := strings.Fields(strings.ToLower(line))
 		if len(fields) == 0 || fields[0] == "0" || fields[0] == "q" {
 			return nil
 		}
 		if len(fields) == 1 && slices.Contains([]string{"i", "u", "r", "install", "update", "uninstall"}, fields[0]) {
 			fmt.Print(locale.T("包名或编号（空格分隔）> "))
-			line, e = reader.ReadString('\n')
+			line, e := reader.ReadString('\n')
 			if e != nil {
 				return nil
 			}
