@@ -14,9 +14,10 @@ def go(*args):
 os.chdir(Path(__file__).resolve().parents[1])
 dist = Path("dist")
 dist.mkdir(exist_ok=True)
-RELEASE_VERSION = "0.3.0"
-extensions = ("proc", "apps", "service", "startup", "admin")
-programs = {"rin-sh": ".", "rin-files": "./cmd/rin-files",
+RELEASE_VERSION = "0.4.0"
+extensions = ("proc", "apps", "service", "startup", "admin", "archive")
+scripts = ("disk", "hardware", "system", "desktop")
+programs = {"rinb": ".", "rin-files": "./cmd/rin-files",
             **{f"rin-{key}": f"./cmd/rin-{key}" for key in extensions}}
 for name, package in programs.items():
     go("build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w",
@@ -39,16 +40,19 @@ for module, directory in licenses.items():
         if (directory / name).is_file():
             notices.append((directory / name).read_text(encoding="utf-8"))
 files = """README.md LICENSE NOTICE dotfiles/env.sh dotfiles/bashrc dotfiles/.zshrc
-bootstrap/terminal.ps1 bootstrap/doctor.ps1 bootstrap/zsh.ps1
+bootstrap/path.ps1 dotfiles/settings.bash bootstrap/terminal.ps1 bootstrap/doctor.ps1 bootstrap/zsh.ps1
 agents/AGENTS.md agents/codex.toml agents/zcode.json
-tests/management.ps1 tests/terminal.ps1 tests/smoke.ps1 tests/mcp.ps1 tests/mcp.py""".split()
+tests/tools.ps1 tests/management.ps1 tests/terminal.ps1 tests/smoke.ps1 tests/mcp.ps1 tests/mcp.py""".split()
 
-def release(kind, tools, base=False):
-    archive = dist / f"let-use-bash-{RELEASE_VERSION}-{kind}-windows-x64.zip"
-    prefix = "let-use-bash/"
+def release(kind, tools, base=False, modules=()):
+    archive = dist / f"Rinb-{RELEASE_VERSION}-{kind}-windows-x64.zip"
+    prefix = "Rinb/"
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:
         for tool in tools:
             bundle.write(dist / (tool + ".exe"), prefix + tool + ".exe")
+        for key in modules:
+            name = f"tools/{key}.ps1"
+            bundle.write(name, prefix + name)
         if base:
             for name in files:
                 bundle.write(name, prefix + name)
@@ -65,7 +69,12 @@ def release(kind, tools, base=False):
     print(archive, digest)
 
 
-release("base", ["rin-sh", "rin-files"], base=True)
+release("base", ["rinb", "rin-files"], base=True)
 for key in extensions:
     release(key, ["rin-" + key])
-release("full", list(programs), base=True)
+for key in scripts:
+    release(key, [], modules=[key])
+release("full", list(programs), base=True, modules=scripts)
+sums = sorted(dist.glob(f"Rinb-{RELEASE_VERSION}-*-windows-x64.zip.sha256"))
+(dist / "SHA256SUMS").write_text("".join(p.read_text(encoding="ascii") for p in sums),
+                                encoding="ascii", newline="\n")

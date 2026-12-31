@@ -2,7 +2,7 @@
 # Stdio check for offline machines without Python or an MCP desktop client.
 $ErrorActionPreference = 'Stop'
 $dir = Split-Path -Parent $PSScriptRoot
-$exe = Join-Path $dir $(if ($IsWindows) { 'rin-sh.exe' } else { 'rin-sh' })
+$exe = Join-Path $dir $(if ($IsWindows) { 'rinb.exe' } else { 'rinb' })
 $temp = [IO.Directory]::CreateTempSubdirectory('rin-mcp 中文-').FullName
 $p = [Diagnostics.Process]::new()
 $start = $p.StartInfo

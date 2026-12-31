@@ -35,7 +35,7 @@ if [ -n "${RIN_ENV:-}" ]; then
         _rin_program="$_rin_dir/$1$_rin_suffix"
         shift
         if [ ! -f "$_rin_program" ]; then
-            printf 'let-use-bash: missing package %s\n' "$_rin_program" >&2
+            printf 'Rinb: missing package %s\n' "$_rin_program" >&2
             return 127
         fi
         "$_rin_program" "$@"
@@ -55,4 +55,39 @@ if [ -n "${RIN_ENV:-}" ]; then
     startup() { _rin_tool rin-startup startup "$@"; }
     admin() { _rin_tool rin-admin admin "$@"; }
     remove() { _rin_tool rin-apps remove "$@"; }
+fi
+
+if [ -n "${RIN_ENV:-}" ]; then
+    rinb() { _rin_tool rinb "$@"; }
+    update() { rinb update "$@"; }
+    which() { type -a -- "$@"; }
+    path() { printf '%s\n' "$PATH" | tr ':' '\n'; }
+    compress() { _rin_tool rin-archive compress "$@"; }
+    extract() { _rin_tool rin-archive extract "$@"; }
+    if [ -f "$_rin_dir/tools/disk.ps1" ]; then
+        lsblk() { rinb lsblk "$@"; }
+        df() { rinb df "$@"; }
+    fi
+    if [ -f "$_rin_dir/tools/hardware.ps1" ]; then
+        lscpu() { rinb lscpu "$@"; }
+        lsusb() { rinb lsusb "$@"; }
+        lspci() { rinb lspci "$@"; }
+    fi
+    if [ -f "$_rin_dir/tools/system.ps1" ]; then
+        free() { rinb free "$@"; }
+        uptime() { rinb uptime "$@"; }
+        top() { rinb top "$@"; }
+        # Preserve the runtime identity expected by POSIX build scripts.
+        uname() {
+            case "${1:-}" in
+                ''|-a) rinb uname "$@" ;;
+                *) command uname "$@" ;;
+            esac
+        }
+    fi
+    if [ -f "$_rin_dir/tools/desktop.ps1" ]; then
+        clip() { rinb clip "$@"; }
+        open() { rinb open "$@"; }
+        notify() { rinb notify "$@"; }
+    fi
 fi

@@ -7,21 +7,21 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $homeDir = Split-Path -Parent $PSScriptRoot
-$exe = Join-Path $homeDir $(if ($IsWindows) { 'rin-sh.exe' } else { 'rin-sh' })
+$exe = Join-Path $homeDir $(if ($IsWindows) { 'rinb.exe' } else { 'rinb' })
 if (!$FragmentRoot -or ![IO.Path]::IsPathFullyQualified($FragmentRoot)) {
     throw 'Set an absolute FragmentRoot. On Windows the default is LOCALAPPDATA.'
 }
-$folder = Join-Path $FragmentRoot 'Microsoft/Windows Terminal/Fragments/let-use-bash'
+$folder = Join-Path $FragmentRoot 'Microsoft/Windows Terminal/Fragments/Rinb'
 $target = Join-Path $folder 'bash.json'
 $profileData = [ordered]@{
-    name = 'let-use-bash'
+    name = 'Rinb'
     commandline = '"{0}" shell' -f $exe
     startingDirectory = '%USERPROFILE%'
 }
 if ($ZshRoot) {
     if (![IO.Path]::IsPathFullyQualified($ZshRoot)) { throw 'Use an absolute MSYS2 root.' }
     $target = Join-Path $folder 'zsh.json'
-    $profileData.name = 'let-use-bash (Zsh)'
+    $profileData.name = 'Rinb (Zsh)'
     $profileData.commandline = '"{0}" -NoLogo -NoProfile -File "{1}" -ZshRoot "{2}"' -f (
         Join-Path $PSHOME 'pwsh.exe'), (Join-Path $PSScriptRoot 'zsh.ps1'), $ZshRoot.TrimEnd('\','/')
 }

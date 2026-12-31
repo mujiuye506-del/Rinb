@@ -16,6 +16,8 @@ func packageFor(name string) string {
 		return "rin-proc"
 	case "service", "startup", "admin":
 		return "rin-" + name
+	case "compress", "extract":
+		return "rin-archive"
 	case "remove":
 		return "rin-apps"
 	}
@@ -39,7 +41,7 @@ func runPackage(name string, args []string) (int, error) {
 		return 125, err
 	}
 	if !file(path) {
-		return 127, fmt.Errorf("未安装 %s，请将相应包解压至 rin-sh 所在目录", name)
+		return 127, fmt.Errorf("未安装 %s，请将相应包解压至 rinb 所在目录", name)
 	}
 	cmd := exec.Command(path, args...)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
@@ -53,8 +55,11 @@ func runPackage(name string, args []string) (int, error) {
 }
 
 func packages() {
-	for _, name := range []string{"rin-files", "rin-proc", "rin-apps", "rin-service", "rin-startup", "rin-admin"} {
+	for _, name := range nativePackages {
 		path, err := packagePath(name)
 		fmt.Printf("%s installed=%t\n", name, err == nil && file(path))
+	}
+	for _, name := range scriptPackages {
+		fmt.Printf("rin-%s installed=%t\n", name, file(scriptPath(name)))
 	}
 }

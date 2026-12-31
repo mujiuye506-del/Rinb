@@ -8,7 +8,7 @@ import (
 	"os"
 	"strings"
 
-	"let-use-bash/internal/dialog"
+	"rinb/internal/dialog"
 )
 
 type Request struct {

@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"let-use-bash/internal/dialog"
+	"rinb/internal/dialog"
 )
 
 const usage = "rin-apps remove [--search] NAME | remove --settings"
@@ -81,7 +81,7 @@ func (b backend) run(query string, only bool) error {
 
 func (b backend) remove(chosen app) error {
 	detail := fmt.Sprintf("应用 %q\n版本 %q\n发布者 %q\n范围 %s\n产品标识 %q", chosen.Name, chosen.Version, chosen.Publisher, chosen.Scope, chosen.Code)
-	if !b.confirm("let-use-bash · 卸载应用", detail+"\n\n将启动 Windows 卸载程序，可能删除应用数据。确认继续？") {
+	if !b.confirm("Rinb · 卸载应用", detail+"\n\n将启动 Windows 卸载程序，可能删除应用数据。确认继续？") {
 		return errors.New("已取消卸载")
 	}
 	// Selection is tied to the inventory entry, never to the search query.

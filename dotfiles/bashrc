@@ -1,2 +1,5 @@
 . "$RIN_ENV" || exit 125
 PS1='\[\e[36m\]\w\[\e[0m\] \$ '
+if [[ $- == *i* && -t 0 && -t 2 && ${RIN_MCP:-} != 1 ]]; then
+    source "$_rin_dir/dotfiles/settings.bash"
+fi

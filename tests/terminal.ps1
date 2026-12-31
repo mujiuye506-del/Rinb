@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $script = Join-Path $PSScriptRoot '../bootstrap/terminal.ps1'
 $temp = [IO.Directory]::CreateTempSubdirectory('rin-中文 space-').FullName
 try {
-    $target = Join-Path $temp 'Microsoft/Windows Terminal/Fragments/let-use-bash/bash.json'
+    $target = Join-Path $temp 'Microsoft/Windows Terminal/Fragments/Rinb/bash.json'
     $preview = & $script -FragmentRoot $temp | ConvertFrom-Json
     if ($preview.profiles.Count -ne 1 -or (Test-Path -LiteralPath $target)) { throw 'Preview wrote a file' }
     & $script Install -FragmentRoot $temp -WhatIf

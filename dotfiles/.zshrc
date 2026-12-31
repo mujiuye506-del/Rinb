@@ -9,6 +9,6 @@ else
     PROMPT='%F{cyan}%~%f %# '
 fi
 source "$RIN_ENV" || return 1
-HISTFILE="$HOME/.let-use-bash-zsh-history"
+HISTFILE="$HOME/.Rinb-zsh-history"
 HISTSIZE=5000
 SAVEHIST=5000

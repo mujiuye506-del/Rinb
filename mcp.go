@@ -101,7 +101,7 @@ func serve(s shell, root string) error {
 	if _, err = startDir(root, ""); err != nil {
 		return err
 	}
-	server := mcp.NewServer(&mcp.Implementation{Name: "let-use-bash", Version: "0.3.0"}, nil)
+	server := mcp.NewServer(&mcp.Implementation{Name: "Rinb", Version: version}, nil)
 	mcp.AddTool(server, &mcp.Tool{Name: "bash", Description: "Run Git Bash with host user permissions. No isolation. Review each command before approval."},
 		func(ctx context.Context, _ *mcp.CallToolRequest, in input) (*mcp.CallToolResult, output, error) {
 			out, err := s.call(ctx, root, in)

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"let-use-bash/internal/dialog"
+	"rinb/internal/dialog"
 )
 
 func main() { dialog.Exit(run(os.Args[1:], dialog.Ask)) }

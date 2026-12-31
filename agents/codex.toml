@@ -1,10 +1,10 @@
 # Review paths and permissions before enabling for one trusted project.
-[mcp_servers.let_use_bash]
+[mcp_servers.rinb]
 enabled = false
-command = 'C:\Tools\let-use-bash\rin-sh.exe'
+command = 'C:\Tools\Rinb\rinb.exe'
 args = ['mcp', '--root', 'D:\Code\my-project']
 tool_timeout_sec = 620
 enabled_tools = ["bash"]
 
-[mcp_servers.let_use_bash.tools.bash]
+[mcp_servers.rinb.tools.bash]
 approval_mode = "prompt"

@@ -9,7 +9,7 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
-	"let-use-bash/internal/dialog"
+	"rinb/internal/dialog"
 )
 
 func snapshot() ([]process, error) {
@@ -121,7 +121,7 @@ func terminate(p process, ask dialog.Confirm) error {
 	if err = eligible(h, p.pid); err != nil {
 		return err
 	}
-	if !ask("let-use-bash · 结束进程", fmt.Sprintf("强制结束 PID %d\n%s\n未保存的内容可能丢失。是否继续？", p.pid, dialog.Path(path))) {
+	if !ask("Rinb · 结束进程", fmt.Sprintf("强制结束 PID %d\n%s\n未保存的内容可能丢失。是否继续？", p.pid, dialog.Path(path))) {
 		return errors.New("已取消")
 	}
 	if err = windows.TerminateProcess(h, 1); err != nil {

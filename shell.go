@@ -106,7 +106,7 @@ func posix(p string) string {
 }
 
 func (s shell) command(dir string, interactive bool, script string, args ...string) *exec.Cmd {
-	flags := append([]string{"--noprofile", "--norc", "-c", script, "rin-sh"}, args...)
+	flags := append([]string{"--noprofile", "--norc", "-c", script, "rinb"}, args...)
 	if interactive {
 		flags = []string{"--noprofile", "--rcfile", posix(s.rc), "-i"}
 	}

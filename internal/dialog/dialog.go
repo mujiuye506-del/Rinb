@@ -27,3 +27,5 @@ func Exit(err error) {
 		os.Exit(1)
 	}
 }
+
+func OutputTerminal() bool { return terminal(os.Stderr) }

@@ -8,7 +8,7 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
-	"let-use-bash/internal/manage"
+	"rinb/internal/manage"
 )
 
 type service struct {

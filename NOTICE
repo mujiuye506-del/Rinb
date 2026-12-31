@@ -1,4 +1,4 @@
-let-use-bash
+Rinb
 Git for Windows, PowerShell, Windows Terminal, MSYS2, Zsh and Oh My Zsh
 are external applications. They are not distributed in this package.
 The Windows binary includes Go runtime and third-party Go modules.

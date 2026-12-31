@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"let-use-bash/internal/dialog"
+	"rinb/internal/dialog"
 )
 
 type process struct {

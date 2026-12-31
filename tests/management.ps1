@@ -2,7 +2,7 @@
 # Cross-check installed extensions against Windows itself, without changing state.
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
-$exe = Join-Path (Split-Path -Parent $PSScriptRoot) 'rin-sh.exe'
+$exe = Join-Path (Split-Path -Parent $PSScriptRoot) 'rinb.exe'
 $installed = & $exe packages
 if ($LASTEXITCODE) { throw 'packages failed' }
 if ($installed -contains 'rin-service installed=true') {

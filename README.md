@@ -1,34 +1,55 @@
-# let-use-bash 0.3.0 · Windows x64 试用版
+# Rinb · Rin Bash 0.4.0
 
-让 PowerShell、Windows Terminal 和经批准的 AI 工具调用同一套 Git Bash。无需 WSL。启动器只设置子进程环境。首次试用无需管理员权限，不安装依赖，不改系统 PATH、用户启动文件或代理设置。
+Windows 11 x64 的轻量命令行工具。让 PowerShell、Windows Terminal 和经批准的 AI 工具调用同一套 Git Bash。无需 WSL。启动器只设置子进程环境。首次试用无需管理员权限，不安装依赖，不改系统 PATH、用户启动文件或代理设置。
 
-[下载 Windows x64 预发布版](https://github.com/mujiuye506-del/let-use-bash/releases/tag/v0.3.0) · [MIT 许可](LICENSE)
+[下载 Windows x64 预发布版](https://github.com/mujiuye506-del/Rinb/releases/tag/v0.4.0) · [MIT 许可](LICENSE)
 
 第一次使用建议下载文件名含 full 的 ZIP。GitHub 自动生成的 Source code 需要自行编译。可用 PowerShell 的 Get-FileHash 核对发行页 SHA256SUMS 中对应的文件。
+
+## 快速开始
+
+下载 [完整包](https://github.com/mujiuye506-del/Rinb/releases/download/v0.4.0/Rinb-0.4.0-full-windows-x64.zip)，将 Rinb 文件夹放到固定的本地可信位置。准备 Git for Windows x64 和 PowerShell 7（pwsh 在 PATH 中）。在该目录打开 PowerShell 7。
+
+```powershell
+.\rinb.exe doctor
+.\bootstrap\path.ps1 Install
+rinb
+```
+
+安装脚本只向当前用户 PATH 追加 Rinb 目录，同时刷新本次 PowerShell 会话，其他终端请重新打开。省略 Install 可以预览，Remove 可以撤销。写入前备份原始值到 %LOCALAPPDATA%\Rinb，保留环境变量引用，写入后重新读取验证。不要将所有人可写的目录加入 PATH。移动或删除前先运行 `.\bootstrap\path.ps1 Remove`。便携使用可直接运行 `.\rinb.exe`。脚本受执行策略限制，请遵循本机策略。
+
+进入时显示“以用户身份执行”或“以管理员身份执行”，依据当前进程令牌判断，读取失败则提示无法确认。不会自动提升。退出输入 exit。脚本和 MCP 不打印启动提示。
+
+从 0.3.x 迁移时，请将新版解压到新目录。启动器由 rin-sh.exe 改名为 rinb.exe。请更新已有快捷方式、别名、Terminal 片段与 MCP 的路径，旧版可独立保留。
 
 ## 选择安装包
 
 | ZIP 名中的标记 | 提供的程序 | 功能 |
 |---|---|---|
-| base | rin-sh.exe、rin-files.exe | 启动器、文件与目录、Terminal 配置和 MCP |
+| base | rinb.exe、rin-files.exe | 启动器、文件与目录、Terminal 配置和 MCP |
 | proc | rin-proc.exe | 进程、文件占用与删除权限诊断 |
 | apps | rin-apps.exe | 软件搜索与交互卸载 |
 | service | rin-service.exe | 查服务名、显示名、状态和 PID，打开服务管理器 |
 | startup | rin-startup.exe | 查登录启动项，打开系统启动应用设置 |
 | admin | rin-admin.exe | 检查当前令牌和管理员组是否生效 |
+| disk | tools/disk.ps1 | lsblk、df |
+| hardware | tools/hardware.ps1 | lscpu、lsusb、lspci |
+| system | tools/system.ps1 | free、uptime、uname、top |
+| archive | rin-archive.exe | compress、extract |
+| desktop | tools/desktop.ps1 | open、clip、notify |
 | full | 以上全部 | 一次解压即可使用 |
 
-解压 full，或先解压 base，再将需要的扩展包解压到**同一个父目录**。所有 exe 最终应在同一个 let-use-bash 文件夹。重新打开 shell 后生效。移除对应扩展的 exe 即可停用它。不要把不可信程序放进这个目录。
+解压 full，或先解压 base，再将需要的扩展包解压到**同一个父目录**。所有 exe 最终应在同一个 Rinb 文件夹。重新打开 shell 后生效。移除对应扩展的 exe 或 tools 下的对应脚本即可停用它。不要把不可信程序放进这个目录。
 
-在 PowerShell 执行 `.\rin-sh.exe packages` 可以检查各程序是否存在。通过 `.\rin-sh.exe 命令 参数` 直接调用原生工具无需启动 Git Bash。不会替换 PowerShell 的 rm、ps 等命令。下文短命令示例在 `.\rin-sh.exe shell` 中运行。
+在 PowerShell 执行 `.\rinb.exe packages` 可以检查各分包是否存在。通过 `.\rinb.exe 命令 参数` 直接调用原生工具无需启动 Git Bash。不会替换 PowerShell 的 rm、ps 等命令。下文短命令示例在 `.\rinb.exe shell` 中运行。
 
-## 第一次运行
+## 详细自检
 
-准备 Windows 11 x64、Git for Windows x64。脚本和示例使用 PowerShell 7，建议用 7.4 以上版本，以便验证含引号的原生参数传递。把整个 ZIP 解压到本地可信目录。保留 exe 旁边的 dotfiles 文件夹。打开 PowerShell，进入解压后的 let-use-bash 目录。
+准备 Windows 11 x64、Git for Windows x64。脚本和示例使用 PowerShell 7，建议用 7.4 以上版本，以便验证含引号的原生参数传递。把整个 ZIP 解压到本地可信目录。保留 exe 旁边的 dotfiles 文件夹。打开 PowerShell，进入解压后的 Rinb 目录。
 
 ```powershell
-.\rin-sh.exe doctor
-.\rin-sh.exe -lc 'printf "你好，%s\n" "$BASH_VERSION"; pwd; ls -la | head'
+.\rinb.exe doctor
+.\rinb.exe -lc 'printf "你好，%s\n" "$BASH_VERSION"; pwd; ls -la | head'
 .\bootstrap\doctor.ps1
 .\tests\smoke.ps1
 ```
@@ -44,12 +65,11 @@ $env:RIN_GIT_ROOT = 'D:\Apps\Git'
 ## 日常用法
 
 ```powershell
-# 当前 PowerShell 会话内可从其他目录调用
-Set-Alias rin-sh (Resolve-Path .\rin-sh.exe).Path
-rin-sh -lc 'find . -name "*.md" | head'
-rin-sh -cwd 'D:\Code\示例 项目' -timeout 1m -lc 'git status --short'
-rin-sh -lc 'printf "%s\n" "$1"' '中文 空格'
-rin-sh shell
+# 按快速开始完成 PATH 配置后，在任意项目目录运行
+rinb -lc 'find . -name "*.md" | head'
+rinb -cwd 'D:\Code\示例 项目' -timeout 1m -lc 'git status --short'
+rinb -lc 'printf "%s\n" "$1"' '中文 空格'
+rinb shell
 ```
 
 用 exit 退出交互 Bash。PowerShell 外层单引号保护 Bash 变量。把数据作为额外参数传给 $1、$2，避免拼进脚本文本。脚本模式透传标准输入、输出、错误和退出码，默认 30 秒，超时返回 124，启动失败返回 125。脚本模式结束会清理同组子进程，长驻程序请在交互终端启动。
@@ -57,6 +77,61 @@ rin-sh shell
 - Windows 直接选择 Git 的 usr/bin/bash.exe，同时核对 msys-2.0.dll 和同目录树下的 ucrt64/bin/git.exe 或 mingw64/bin/git.exe。避免从 PATH 盲选 bash.exe。
 - `-lc` 是本工具的兼容入口，与 `-c` 都跳过登录脚本。BASH_ENV 指向共享环境。交互入口使用独立 bashrc。两者保留调用方工作目录，均不加载用户的 .bashrc。不同父进程可能继承不同的 PATH，运行 `rin_info` 和 `echo "$PATH"` 进行对照。
 - 自定义变量和公共函数写进 dotfiles/env.sh，保持 UTF-8、LF、无输出、兼容 POSIX sh。只在可信目录存放这些文件。可选工具 rg、fd、jq、fzf、gh 由用户按需准备。
+
+## 设置与快捷命令
+
+交互 Bash 输入 `set -rinb` 回车。也可以在 PowerShell 运行 `rinb settings`。菜单可查看、添加或移除命令，查看已安装分包与 PATH，检查更新。仅在交互 Bash 通过 Readline 识别这一整行，普通 `set --` 和脚本内置命令保持原样。自定义键位冲突时可输入 `rinb_settings`。
+
+例如选 2，名字填 `gs`，程序填 `git`，参数分两行输入 `status` 和 `-sb`，空行结束。选 0 后运行 `gs`。程序也可以填写类似 `C:\Program Files\Editor\editor.exe` 的绝对路径，不加引号。每次输入一个参数，空格保留，调用时还可追加参数。已有命令名不能覆盖。配置保存在 `~/.config/rinb/commands`，设置 XDG_CONFIG_HOME 后使用该目录下的 rinb/commands。每行对应一个参数，不解析命令串。只为可信程序创建快捷命令，请勿保存密码。
+
+## 查询与实时监控
+
+```bash
+lsblk
+df -h
+du -sh .
+lscpu
+lsusb
+lspci
+free -h
+uptime
+uname -a
+top
+top --once
+which git
+path
+env | grep '^LANG='
+```
+
+disk、hardware、system 和 desktop 分包用 PowerShell 7 调用 Windows 接口。lsblk 列出物理磁盘、分区和关联盘符。df 以 GiB 显示逻辑盘，du 复用 Git Bash。lsusb 和 lspci 显示 Windows 可见的对应总线设备。lsblk、df、lscpu、lsusb、lspci 和 free 支持 --json。top 约每秒刷新一次，显示内存和前 12 个进程的 CPU 区间占比（整体算力为 100%），按 Q 退出。重定向或 --once 只采样一次。uname -a 显示 Windows 版本，uname -s 等其他选项保留 Git Bash 的行为。which 也能列出别名和函数，path 分行显示 Bash 搜索路径，env 继承原工具行为，输出可能含有隐私信息。
+
+## 压缩、桌面与剪贴板
+
+```bash
+compress demo.zip README.md dotfiles
+extract demo.zip unpacked
+compress docs.tar.gz README.md
+extract docs.tar.gz
+open .
+notify "编译完成"
+printf 'hello' | clip copy
+clip
+clip history
+```
+
+compress 支持 ZIP、TAR.GZ 和 TGZ，输入为普通文件或目录。extract 默认解压到去除后缀的新目录，拒绝覆盖、链接及跨目录条目，单次上限 10 万项、8 GiB。仅用于普通数据文件，不保留 Unix 权限。open 支持目录、常用文档、图片及 HTTP(S) 链接，notify 是否可见取决于 Windows 通知设置。
+
+clip 或 clip show 查看当前文本，clip copy 写入管道文本。clip history 打开本次会话的收藏列表，S 收藏当前文本，输入编号复制，D 加空格和编号移除一项，C 清空列表，Q 退出。最多 20 条，每条 65536 字符。无后台监听，不写历史文件，退出后系统剪贴板仍保留最后的内容。Windows 自身的历史与同步设置独立生效。避免在共享屏幕或终端日志里展示敏感内容。桌面工具面向交互用户，普通 MCP 调用被拒绝。
+
+## 更新
+
+```bash
+update --check
+update --verify
+update
+```
+
+从 PowerShell 调用时加前缀 rinb。--check 查询 GitHub 发布版本，--verify 下载当前版本对应的官方分包核对本地文件。update 选择较新的数字版本（含预发布版），仅更新 base 和本目录中已安装的官方扩展。在终端确认后按 GitHub 资产 SHA-256 摘要、大小及文件清单校验。此校验依赖 GitHub 发布源，未使用独立代码签名。更新前关闭其他 Rinb 窗口。安装目录的发行文件会被替换，旧文件保留在 backup- 开头的目录中。中途替换失败会尝试回滚。请将自定义命令保存在设置菜单中，直接修改 dotfiles 的用户需自行合并更改。更新完重新打开终端。离线时可用完整 ZIP 手工安装。
 
 ## 终端内确认
 
@@ -83,7 +158,7 @@ rm 'demo/文档/笔记.txt'
 rmdir 'demo/文档'
 ```
 
-Bash 和 Zsh 继续使用自带的 touch 和 mkdir。PowerShell 可直接用 `.\rin-sh.exe mkdir -p demo` 和 `.\rin-sh.exe touch demo\notes.txt`。已有文件只更新时间，不会清空内容。
+Bash 和 Zsh 继续使用自带的 touch 和 mkdir。PowerShell 可直接用 `.\rinb.exe mkdir -p demo` 和 `.\rinb.exe touch demo\notes.txt`。已有文件只更新时间，不会清空内容。
 
 **rm 直接永久删除文件，不进回收站。** 在终端中列出完整路径，默认选“否”。每次至多 20 项，先检查整批，确认后逐项检查身份、删除和复查。中途出错时已完成项不会自动恢复。仅接受普通文件，rmdir 仅处理空目录。可用 -- 分隔以短横线开头的文件名。不支持递归删除、强制跳过确认或通过管道输入确认。
 
@@ -123,7 +198,7 @@ remove --settings
 
 ## 服务、启动项和管理员权限
 
-在 Bash 中直接使用以下命令。在 PowerShell 中使用 `.\rin-sh.exe service status RpcSs` 等长形式。查询可以在末尾加 `--json`。服务和启动项返回数组，管理员状态返回对象。默认不改变任何服务、启动项或权限。
+在 Bash 中直接使用以下命令。在 PowerShell 中使用 `.\rinb.exe service status RpcSs` 等长形式。查询可以在末尾加 `--json`。服务和启动项返回数组，管理员状态返回对象。默认不改变任何服务、启动项或权限。
 
 ```bash
 service list
@@ -145,14 +220,14 @@ admin check && echo "已取得管理员权限"
 - 两个 open 入口要求交互式终端。服务和启动项的变更由用户在系统界面完成。搜索没有匹配项会返回空列表，精确查询不存在的服务返回非零退出码。
 
 ```powershell
-.\rin-sh.exe service list --json | ConvertFrom-Json | Where-Object state -eq 'running'
-.\rin-sh.exe startup --json | ConvertFrom-Json | Group-Object source
-.\rin-sh.exe admin status --json | ConvertFrom-Json
+.\rinb.exe service list --json | ConvertFrom-Json | Where-Object state -eq 'running'
+.\rinb.exe startup --json | ConvertFrom-Json | Group-Object source
+.\rinb.exe admin status --json | ConvertFrom-Json
 ```
 
 ## Windows Terminal 菜单
 
-将解压目录放在固定位置。脚本遵循 [Windows Terminal 用户级 JSON 片段](https://learn.microsoft.com/en-us/windows/terminal/json-fragment-extensions)，只新建自己的文件。已有同名文件若内容不同则停止，不覆盖。重开 Terminal 后选择 let-use-bash。移动文件夹前先卸载菜单。
+将解压目录放在固定位置。脚本遵循 [Windows Terminal 用户级 JSON 片段](https://learn.microsoft.com/en-us/windows/terminal/json-fragment-extensions)，只新建自己的文件。已有同名文件若内容不同则停止，不覆盖。重开 Terminal 后选择 Rinb。移动文件夹前先卸载菜单。
 
 ```powershell
 .\bootstrap\terminal.ps1
@@ -167,8 +242,8 @@ admin check && echo "已取得管理员权限"
 
 **MCP 能以当前用户权限执行任意 Bash 命令。** 只在可信项目中启用，保留每次调用的人工审批。root 仅校验进程初始目录，脚本仍可访问项目外文件、继承的环境变量及网络。需要内核、硬件直通或样本隔离的工作请使用专门的独立 Linux 环境。
 
-1. 先在 PowerShell 用 `rin-sh -lc` 工作。需要 MCP 时参考 [Codex 配置项](https://developers.openai.com/codex/config-reference/) 和 agents/codex.toml。备份已有配置，填入 exe 与项目的绝对路径，核对审批选项后才将示例中的 enabled 设为 true。仅合并所需表。无法确认审批是否生效时保持关闭。
-2. 网关命令为 `rin-sh.exe mcp --root D:\Code\my-project`。它通过 stdio 等待客户端请求，只提供 bash(command, cwd?, timeout?)。cwd 为 Windows 原生路径或相对项目根的路径，每次调用独立。timeout 单位为秒，默认 30，上限 600。结果包含 stdout、stderr、exitCode、timedOut、truncated。每路最多捕获 1 MiB。诊断元数据写到 stderr，不记录命令正文。适用于 UTF-8 文本。
+1. 先在 PowerShell 用 `rinb -lc` 工作。需要 MCP 时参考 [Codex 配置项](https://developers.openai.com/codex/config-reference/) 和 agents/codex.toml。备份已有配置，填入 exe 与项目的绝对路径，核对审批选项后才将示例中的 enabled 设为 true。仅合并所需表。无法确认审批是否生效时保持关闭。
+2. 网关命令为 `rinb.exe mcp --root D:\Code\my-project`。它通过 stdio 等待客户端请求，只提供 bash(command, cwd?, timeout?)。cwd 为 Windows 原生路径或相对项目根的路径，每次调用独立。timeout 单位为秒，默认 30，上限 600。结果包含 stdout、stderr、exitCode、timedOut、truncated。每路最多捕获 1 MiB。诊断元数据写到 stderr，不记录命令正文。适用于 UTF-8 文本。
 3. ZCode 的 agents/zcode.json 为待验证的界面字段参考。单选 Git Bash 终端不能保证代理也走该入口或加载 env.sh。优先在客户端许可下调用启动器或 MCP。agents/AGENTS.md 可选用相关段落合并进项目规则，勿覆盖原文件。
 4. 在每个客户端执行 `pwd; rin_info; uname -s; echo "$LET_USE_BASH"`，确认目录、运行时及值 1。若只有终端通过，单独检查代理实际使用的工具。撤销时移除添加的配置表或恢复备份。
 
@@ -179,21 +254,22 @@ admin check && echo "已取得管理员权限"
 ```powershell
 go test ./...
 go vet ./...
-go build -o rin-sh.exe .
+go build -o rinb.exe .
 go build -o . ./cmd/...
 .\tests\smoke.ps1
 .\tests\mcp.ps1
-python tests/mcp.py .\rin-sh.exe
+python tests/mcp.py .\rinb.exe
+.\tests\tools.ps1
 python bootstrap/package.py
 ```
 
-Linux 下将 exe 名改为 ./rin-sh，使用 pwsh -NoProfile -File tests/smoke.ps1。发布脚本交叉编译到 dist，附 SHA-256 和第三方许可。ZIP 未签名。
+Linux 下将 exe 名改为 ./rinb，使用 pwsh -NoProfile -File tests/smoke.ps1。发布脚本交叉编译到 dist，附 SHA-256 和第三方许可。ZIP 未签名。
 
 ### Windows 11 验证范围
 
-0.2.x 在 Windows 11 Enterprise LTSC 2024 x64（Build 26100，KVM 虚拟机）和 PowerShell 7.7.1 下验证了两套 PortableGit。2.53.0.windows.1 选用 MINGW64，2.56.1.windows.2 选用 UCRT64。分别设置 RIN_GIT_ROOT 后运行 tests/smoke.ps1 与 tests/mcp.ps1，前者核验实际 Git 路径，后者使用本地 stdio 客户端。测试仓库包含中文目录、文件和标准流用例。
+在 Windows 11 Enterprise LTSC 2024 x64（Build 26100，KVM 虚拟机）和 PowerShell 7.7.1 下验证了两套 PortableGit。2.53.0.windows.1 选用 MINGW64，2.56.1.windows.2 选用 UCRT64。分别设置 RIN_GIT_ROOT 后运行 tests/smoke.ps1 与 tests/mcp.ps1，前者核验实际 Git 路径，后者使用本地 stdio 客户端。测试仓库包含中文目录、文件和标准流用例。
 
-已验证删除确认与取消、临时子进程退出、占用诊断及软件名称搜索。Windows Terminal 只验证独立配置片段。实际菜单、WinGet 卸载、MSYS2 Zsh 和桌面代理接入仍待验证。
+0.4.0 已验证用户 PATH 安装与恢复、菜单添加与删除快捷命令、实时 top、剪贴板手动收藏、通知、资源管理器和归档往返。此前已验证删除确认与取消、临时子进程退出、占用诊断及软件名称搜索。Windows Terminal 只验证独立配置片段。实际菜单、WinGet 卸载、MSYS2 Zsh 和桌面代理接入仍待验证。
 
 在传统中文控制台，若直接显示中文正常但 PowerShell 捕获文本出现乱码，可在捕获外层临时指定 UTF-8，结束后还原。不会修改系统默认值。
 
@@ -201,7 +277,7 @@ Linux 下将 exe 名改为 ./rin-sh，使用 pwsh -NoProfile -File tests/smoke.p
 $previous = [Console]::OutputEncoding
 try {
     [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
-    $report = & .\rin-sh.exe why .\README.md
+    $report = & .\rinb.exe why .\README.md
     $report
 } finally {
     [Console]::OutputEncoding = $previous

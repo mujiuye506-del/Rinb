@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 $dir = Split-Path -Parent $PSScriptRoot
-$exe = Join-Path $dir $(if ($IsWindows) { 'rin-sh.exe' } else { 'rin-sh' })
+$exe = Join-Path $dir $(if ($IsWindows) { 'rinb.exe' } else { 'rinb' })
 $temp = [IO.Directory]::CreateTempSubdirectory('rin-中文 & space-').FullName
 $oldEncoding = [Console]::OutputEncoding
 try {

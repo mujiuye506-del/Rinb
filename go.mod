@@ -1,4 +1,4 @@
-module let-use-bash
+module rinb
 
 go 1.25.0
 

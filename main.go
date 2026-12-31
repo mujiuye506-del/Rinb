@@ -9,20 +9,34 @@ import (
 	"time"
 )
 
-const help = "rin-sh doctor | packages | shell | mcp --root ABSOLUTE_DIR | [-cwd DIR] [-timeout 30s] -lc 'command' [args...]\nrin-sh touch | mkdir | rm | rmdir | ps | pstree | pgrep | pkill | why | lsof | remove | service | startup | admin [args...]"
+const version = "0.4.0"
+const help = "Rinb · Rin Bash " + version + "\nrinb doctor | packages | shell | mcp --root ABSOLUTE_DIR | [-cwd DIR] [-timeout 30s] -lc 'command' [args...]\nrinb touch | mkdir | rm | rmdir | ps | pstree | pgrep | pkill | why | lsof | remove | service | startup | admin [args...]\nrinb lsblk | df | du | lscpu | lsusb | lspci | free | uptime | uname | top | which | path | env | compress | extract | open | clip | notify | update | settings"
 
 func main() {
 	code, err := run(os.Args[1:])
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "rin-sh:", err)
+		fmt.Fprintln(os.Stderr, "rinb:", err)
 	}
 	os.Exit(code)
 }
 
 func run(args []string) (int, error) {
-	if len(args) == 0 || args[0] == "--help" {
+	if len(args) == 0 {
+		args = []string{"shell"}
+	}
+	if args[0] == "--version" {
+		fmt.Println("Rinb", version)
+		return 0, nil
+	}
+	if args[0] == "--help" {
 		fmt.Println(help)
 		return 0, nil
+	}
+	if args[0] == "update" {
+		return update(args[1:])
+	}
+	if tool := scriptFor(args[0]); tool != "" {
+		return runScript(tool, args)
 	}
 	if name := packageFor(args[0]); name != "" {
 		return runPackage(name, args)
@@ -40,6 +54,14 @@ func run(args []string) (int, error) {
 			return 125, err
 		}
 		return 0, nil
+	}
+	settings := len(args) == 1 && args[0] == "settings" || len(args) == 2 && args[0] == "set" && args[1] == "-rinb"
+	if settings {
+		args = []string{"shell"}
+	}
+	switch args[0] {
+	case "du", "env", "which", "path":
+		args = append([]string{"-lc", `"$@"`}, args...)
 	}
 	dir := ""
 	timeout := 30 * time.Second
@@ -69,6 +91,12 @@ execute:
 		return 2, fmt.Errorf("usage: %s", help)
 	}
 	cmd := s.command(dir, interactive, args[1], args[2:]...)
+	if interactive {
+		if settings {
+			cmd.Env = append(cmd.Env, "RINB_SETTINGS=1")
+		}
+		fmt.Fprintln(os.Stderr, "Rinb · Rin Bash "+version+"  |  "+identityLabel()+"  |  set -rinb")
+	}
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
 	if !interactive {
 		parent, stop := signal.NotifyContext(context.Background(), os.Interrupt)

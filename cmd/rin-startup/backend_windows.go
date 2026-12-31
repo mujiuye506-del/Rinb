@@ -9,7 +9,7 @@ import (
 
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
-	"let-use-bash/internal/manage"
+	"rinb/internal/manage"
 )
 
 type entry struct {
