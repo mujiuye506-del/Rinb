@@ -1,0 +1,9 @@
+{
+  "integratedTerminalShell": {
+    "mode": "shell",
+    "dialect": "git-bash",
+    "id": "git-bash",
+    "label": "Git Bash",
+    "path": "C:\\Program Files\\Git\\bin\\bash.exe"
+  }
+}

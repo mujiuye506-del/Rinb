@@ -1,0 +1,71 @@
+"""Build an allowlisted portable Windows x64 distribution from the project root."""
+from hashlib import sha256
+import os
+from pathlib import Path
+import subprocess
+import zipfile
+
+
+def go(*args):
+    env = dict(os.environ, GOOS="windows", GOARCH="amd64", CGO_ENABLED="0")
+    return subprocess.check_output(["go", *args], env=env, text=True).strip()
+
+
+os.chdir(Path(__file__).resolve().parents[1])
+dist = Path("dist")
+dist.mkdir(exist_ok=True)
+RELEASE_VERSION = "0.3.0"
+extensions = ("proc", "apps", "service", "startup", "admin")
+programs = {"rin-sh": ".", "rin-files": "./cmd/rin-files",
+            **{f"rin-{key}": f"./cmd/rin-{key}" for key in extensions}}
+for name, package in programs.items():
+    go("build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w",
+       "-o", str(dist / (name + ".exe")), package)
+modules = go("list", "-deps", "-f",
+             "{{if .Module}}{{if not .Module.Main}}{{.Module.Path}}@{{.Module.Version}}|{{.Module.Dir}}{{end}}{{end}}", "./...")
+licenses = {"Go " + go("env", "GOVERSION"): Path(go("env", "GOROOT"))}
+for line in sorted(set(modules.splitlines()) - {""}):
+    module, directory = line.split("|", 1)
+    licenses[module] = Path(directory)
+notices = []
+for module, directory in licenses.items():
+    license_file = directory / "LICENSE"
+    if module.startswith("Go ") and not license_file.exists():
+        # Debian places the compiler distribution's notices under /usr/share/doc.
+        go_version = ".".join(module.split()[1].removeprefix("go").split(".")[:2])
+        license_file = Path(f"/usr/share/doc/golang-{go_version}-go/copyright")
+    notices.extend([module, license_file.read_text(encoding="utf-8")])
+    for name in ["NOTICE", "NOTICE.txt", "PATENTS"]:
+        if (directory / name).is_file():
+            notices.append((directory / name).read_text(encoding="utf-8"))
+files = """README.md LICENSE NOTICE dotfiles/env.sh dotfiles/bashrc dotfiles/.zshrc
+bootstrap/terminal.ps1 bootstrap/doctor.ps1 bootstrap/zsh.ps1
+agents/AGENTS.md agents/codex.toml agents/zcode.json
+tests/management.ps1 tests/terminal.ps1 tests/smoke.ps1 tests/mcp.ps1 tests/mcp.py""".split()
+
+def release(kind, tools, base=False):
+    archive = dist / f"let-use-bash-{RELEASE_VERSION}-{kind}-windows-x64.zip"
+    prefix = "let-use-bash/"
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:
+        for tool in tools:
+            bundle.write(dist / (tool + ".exe"), prefix + tool + ".exe")
+        if base:
+            for name in files:
+                bundle.write(name, prefix + name)
+            bundle.writestr(prefix + "THIRD_PARTY.txt", "\n\n".join(notices))
+        else:
+            text = Path("LICENSE").read_text(encoding="utf-8")
+            bundle.writestr(prefix + "notices/" + kind + ".txt",
+                            "\n\n".join([text] + notices))
+    with zipfile.ZipFile(archive) as bundle:
+        assert bundle.testzip() is None
+    digest = sha256(archive.read_bytes()).hexdigest()
+    archive.with_suffix(".zip.sha256").write_text(
+        f"{digest}  {archive.name}\n", encoding="ascii")
+    print(archive, digest)
+
+
+release("base", ["rin-sh", "rin-files"], base=True)
+for key in extensions:
+    release(key, ["rin-" + key])
+release("full", list(programs), base=True)

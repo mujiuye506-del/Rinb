@@ -1,0 +1,11 @@
+/archive/
+/dist/
+/rin-sh
+*.exe
+*.log
+/rin-files
+/rin-proc
+/rin-apps
+/rin-service
+/rin-startup
+/rin-admin
