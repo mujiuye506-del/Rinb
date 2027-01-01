@@ -1,0 +1,77 @@
+name: Rinb build and test
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Build Windows x64 packages from source
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y binutils-mingw-w64-x86-64
+          python -m pip install pexpect==4.9.0
+          go mod verify
+          go vet ./...
+          GOOS=windows GOARCH=amd64 go vet ./...
+          python bootstrap/package.py
+          (cd dist && sha256sum --check SHA256SUMS)
+          RINB_TEST_ZIPS="$PWD/dist" go test -race -timeout 120s ./...
+      - name: Shell, MCP and terminal contracts
+        run: |
+          go build -o rinb .
+          go build -o . ./cmd/...
+          pwsh -NoProfile -File tests/smoke.ps1
+          pwsh -NoProfile -File tests/mcp.ps1
+          python tests/mcp.py ./rinb
+          python tests/confirm.py ./rinb
+          python tests/settings.py
+          python tests/mini.py
+          python tests/packages.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: rinb-windows-x64
+          if-no-files-found: error
+          path: |
+            dist/*.zip
+            dist/SHA256SUMS
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    needs: package
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: rinb-windows-x64
+          path: dist
+      - name: Test the same ZIPs on Windows
+        shell: pwsh
+        run: |
+          $env:RINB_TEST_ZIPS = (Resolve-Path dist).Path
+          go test -timeout 120s ./...
+          if ($LASTEXITCODE) { exit 1 }
+          foreach ($kind in 'base','full') {
+            $zip = Get-Item "dist/Rinb-*-$kind-windows-x64.zip"
+            ./tests/verify.ps1 $zip.FullName
+          }
+          Expand-Archive $zip.FullName -DestinationPath stage
+          ./stage/Rinb/tests/smoke.ps1
+          ./stage/Rinb/tests/mcp.ps1
+          python tests/mcp.py ./stage/Rinb/rinb.exe
+          if ($LASTEXITCODE) { exit 1 }
