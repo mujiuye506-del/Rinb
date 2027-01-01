@@ -52,6 +52,7 @@ fi
 if [ -n "${RIN_ENV:-}" ]; then
     rinb() { _rin_tool rinb "$@"; }
     update() { rinb update "$@"; }
+    verify() { rinb verify "$@"; }
     which() { type -a -- "$@"; }
     path() { printf '%s\n' "$PATH" | tr ':' '\n'; }
     compress() { _rin_tool rin-archive compress "$@"; }

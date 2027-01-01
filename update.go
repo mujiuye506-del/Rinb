@@ -191,16 +191,27 @@ func update(args []string) (int, error) {
 	dir := filepath.Dir(exe)
 	keys := selected(dir)
 	fmt.Println("Rinb", version, strings.Join(keys, " "))
-	data, e := fetch("https://api.github.com/repos/"+repo+"/releases", 8<<20)
+	verify := len(args) == 1 && args[0] == "--verify"
+	url := "https://api.github.com/repos/" + repo + "/releases"
+	if verify {
+		url += "/tags/v" + version
+	}
+	data, e := fetch(url, 8<<20)
 	if e != nil {
 		return 1, e
 	}
 	var versions []release
-	if e = json.Unmarshal(data, &versions); e != nil {
+	if verify {
+		var current release
+		e = json.Unmarshal(data, &current)
+		versions = []release{current}
+	} else {
+		e = json.Unmarshal(data, &versions)
+	}
+	if e != nil {
 		return 1, e
 	}
 	best := release{}
-	verify := len(args) == 1 && args[0] == "--verify"
 	for _, v := range versions {
 		if v.Draft || !tagPattern.MatchString(v.Tag) || verify && v.Tag != "v"+version {
 			continue

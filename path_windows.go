@@ -200,6 +200,9 @@ func userPath(action string) (int, error) {
 		}
 	}
 	if change {
+		if action != "remove" {
+			fmt.Fprintln(os.Stderr, locale.T("即将添加到用户 PATH，可用 rinb path remove 撤销"), dir)
+		}
 		if e = savePath(old, next, root); e != nil {
 			return 1, e
 		}

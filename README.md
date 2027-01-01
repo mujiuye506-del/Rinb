@@ -1,30 +1,34 @@
-<img src="https://raw.githubusercontent.com/mujiuye506-del/Rinb/v0.4.4/assets/Rinb.png" width="96" height="96" alt="Rinb">
+<img src="https://raw.githubusercontent.com/mujiuye506-del/Rinb/v0.5.0/assets/Rinb.png" width="96" height="96" alt="Rinb">
 
-# Rinb · Rin Bash 0.4.4
+# Rinb · Rin Bash 0.5.0
+
+[English](README.en.md) · [Code signing policy / 签名政策](CODE_SIGNING.md) · [安全 / Security](SECURITY.md) · [隐私 / Privacy](PRIVACY.md) · [参与 / Contributing](CONTRIBUTING.md) · [更新记录 / Changelog](CHANGELOG.md)
+
+**本版未签名 / Unsigned.** 正在准备申请 SignPath Foundation 免费开源签名。No certificate has been granted.
 
 Windows 11 x64 的轻量命令行工具。让 PowerShell、Windows Terminal 和经批准的 AI 工具调用同一套 Git Bash。无需 WSL。普通用户首次交互启动会自动设置用户 PATH。无需管理员权限，不改机器级 PATH、用户启动文件或代理设置。
 
-[下载 Windows x64 预发布版](https://github.com/mujiuye506-del/Rinb/releases/tag/v0.4.4) · [MIT 许可](LICENSE)
+[下载 Windows x64 预发布版](https://github.com/mujiuye506-del/Rinb/releases/tag/v0.5.0) · [MIT 许可](LICENSE)
 
-第一次使用只需下载 [基础包 base](https://github.com/mujiuye506-del/Rinb/releases/download/v0.4.4/Rinb-0.4.4-base-windows-x64.zip)。GitHub 自动生成的 Source code 需要自行编译。可用 PowerShell 的 Get-FileHash 核对发行页 SHA256SUMS 中对应的文件。
+第一次使用只需下载 [基础包 base](https://github.com/mujiuye506-del/Rinb/releases/download/v0.5.0/Rinb-0.5.0-base-windows-x64.zip)。GitHub 自动生成的 Source code 需要自行编译。可用 PowerShell 的 Get-FileHash 核对发行页 SHA256SUMS 中对应的文件。
 
 ## English quick start
 
-Download the [Windows x64 base ZIP](https://github.com/mujiuye506-del/Rinb/releases/download/v0.4.4/Rinb-0.4.4-base-windows-x64.zip) and extract it to a fixed, trusted local folder. Install Git for Windows x64. Double-click `rinb.exe` as a normal user to start Rin Bash and add that folder to your user PATH. Reopen your terminal before typing `rinb`. Use `.\rinb.exe shell` for portable mode. Use `rinb path status`, `rinb path remove` or `.\rinb.exe path install` to manage registration. Running from a temporary folder or an elevated window skips automatic registration.
+Download the [Windows x64 base ZIP](https://github.com/mujiuye506-del/Rinb/releases/download/v0.5.0/Rinb-0.5.0-base-windows-x64.zip) and extract it to a fixed, trusted local folder. Install Git for Windows x64. Double-click `rinb.exe` as a normal user to register the folder on your user PATH and open PowerShell 7, Windows PowerShell 5.1 or the built-in Mini console, in that order. Type `rinb` in a terminal to open Rin Bash. Reopen your terminal before typing `rinb`. Use `.\rinb.exe shell` for portable mode. Use `rinb path status`, `rinb path remove` or `.\rinb.exe path install` to manage registration. Running from a temporary folder or an elevated window skips automatic registration.
 
-`rinb powershell` opens PowerShell 7 when found, otherwise Windows PowerShell 5.1. `rinb doctor` shows the selected executable. The disk, hardware, system and desktop commands now use Windows APIs directly. They no longer launch downloaded PowerShell scripts. Rinb leaves Windows trust labels and execution policies untouched. This prerelease is unsigned. Optional Terminal integration and test scripts still require PowerShell 7 and the appropriate local policy.
+`rinb powershell` opens PowerShell 7 when found, then tries Windows PowerShell 5.1 and finally Rinb Mini. Run `rinb mini` without Git or PowerShell. `rinb doctor` shows the first candidate. See [verification](docs/verification.md) for `rinb verify` and `rinb verify --online`. The disk, hardware, system and desktop commands now use Windows APIs directly. They no longer launch downloaded PowerShell scripts. Rinb leaves Windows trust labels and execution policies untouched. This prerelease is unsigned. Optional Terminal integration and test scripts still require PowerShell 7 and the appropriate local policy.
 
 The main settings and language menus support ↑/↓, Enter, Esc and number keys followed by Enter.
 
 Enter `set -rinb` and choose **4** or run `pkg`. Use ↑/↓ to move, Space to toggle multiple extensions, and ←/→ to select install, update or uninstall. Press Enter to review and Esc to go back. The catalog shows ZIP sizes and a running total, even offline. On small or limited terminals the text commands remain available. Install with `i 1 7`, update or repair with `u disk`, uninstall with `r proc`, or use `a` to upgrade the core and installed extensions together, including prereleases. Press Y then Enter to confirm. Enter alone cancels. Use `0` to go back. PowerShell equivalents include `.\rinb.exe pkg list` and `.\rinb.exe pkg install proc disk`.
 
-The launcher checks the size, SHA-256 and file list of each extension for this core version. For offline installs set `$env:RINB_PACKAGE_DIR` to the folder containing matching release ZIPs. Replaced files stay in a backup folder. The [full ZIP](https://github.com/mujiuye506-del/Rinb/releases/download/v0.4.4/Rinb-0.4.4-full-windows-x64.zip) includes all ten extensions.
+The launcher checks the size, SHA-256 and file list of each extension for this core version. For offline installs set `$env:RINB_PACKAGE_DIR` to the folder containing matching release ZIPs. Replaced files stay in a backup folder. The [full ZIP](https://github.com/mujiuye506-del/Rinb/releases/download/v0.5.0/Rinb-0.5.0-full-windows-x64.zip) includes all ten extensions.
 
 In `set -rinb` choose **7** for language settings. The default follows your Windows UI language. A manual choice takes effect immediately and persists in `%APPDATA%\rinb\language`. Choose **1** to follow the system again. Simplified Chinese and Traditional Chinese for Taiwan and Hong Kong have localized interfaces. All other locales use English. Set `$env:RINB_LANG = 'en'` before launching to override detection. Other choices are `zh-CN`, `zh-TW`, `zh-HK` and `auto`. Use `.\rinb.exe language` to check. The launch banner reports the current token. Rinb never elevates automatically.
 
 ## 快速开始
 
-解压基础包或 [完整包](https://github.com/mujiuye506-del/Rinb/releases/download/v0.4.4/Rinb-0.4.4-full-windows-x64.zip)，将 Rinb 文件夹放到固定的本地可信位置。准备 Git for Windows x64。用普通用户身份双击 `rinb.exe` 即可进入 Rin Bash，也可以在解压后的 Rinb 目录打开 PowerShell 执行以下命令。
+解压基础包或 [完整包](https://github.com/mujiuye506-del/Rinb/releases/download/v0.5.0/Rinb-0.5.0-full-windows-x64.zip)，将 Rinb 文件夹放到固定的本地可信位置。准备 Git for Windows x64。用普通用户身份从资源管理器双击 `rinb.exe`，依次尝试 PowerShell 7、Windows PowerShell 5.1 和内置的 Rinb Mini。终端里输入 `rinb` 仍然进入 Rin Bash。也可以在解压后的 Rinb 目录打开 PowerShell 执行以下命令。
 
 ```powershell
 .\rinb.exe doctor
@@ -36,7 +40,9 @@ In `set -rinb` choose **7** for language settings. The default follows your Wind
 - `rinb path status` 查看当前目录的注册状态。
 - `rinb path remove` 撤销并关闭该目录的自动注册，移动或删除前先执行。
 - `.\rinb.exe path install` 恢复注册。写入前备份到 `%LOCALAPPDATA%\Rinb`，保留环境变量引用，写完重新读取验证。
-- `rinb powershell` 打开 PowerShell，优先寻找 7，找不到时使用系统自带的 Windows PowerShell 5.1。`rinb doctor` 显示实际选择的程序路径。
+- `rinb powershell` 与双击使用同一启动顺序，跳过 PowerShell 配置文件。`rinb doctor` 显示检测到的首选路径。
+- `rinb mini` 无需 Git 或 PowerShell。输入 `help` 查看命令，`exit` 退出。`rinb ps` 仍由进程包提供。
+- `rinb verify` 离线检查随附文件与 EXE 签名。`rinb verify --online` 还会与 GitHub 同版本发行包比较主程序。详见[验证](docs/verification.md)、[安装与卸载](docs/installation.md)和[权限说明](docs/permissions.md)。
 
 **从 GitHub 下载后**，核对发行页 SHA256SUMS 对应的 ZIP 摘要，解压后直接运行 exe。无需用 sudo，也无需运行路径安装脚本。日常命令不执行下载的 .ps1。Rinb 不清除下载来源标记，不更改 Windows 安全设置。此预发布版未签名，Windows 打开文件或 SmartScreen 仍可能提示。可选的 Terminal 配置和测试脚本仍要求 PowerShell 7 并受本机[脚本执行策略](https://learn.microsoft.com/zh-cn/powershell/module/microsoft.powershell.core/about/about_execution_policies)限制。
 
@@ -281,7 +287,7 @@ admin check && echo "已取得管理员权限"
 
 ## 开发与验证
 
-源码使用 Go 1.25+，打包和可选的 Python 测试另需 Python 3。仅用 PowerShell 7 即可运行 tests/mcp.ps1。开发目录构建时将可执行文件放在 dotfiles 旁。Linux 仅供测试，会调用本地 Bash。Windows 冒烟测试按已安装的扩展包执行只读对照检查。
+源码使用 Go 1.25+，打包使用 Linux、Python 3.10+、cpp 和 MinGW x64 windres，详见[构建指南](CONTRIBUTING.md)。仅用 PowerShell 7 即可运行 tests/mcp.ps1。开发目录构建时将可执行文件放在 dotfiles 旁。Linux 仅供测试，会调用本地 Bash。Windows 冒烟测试按已安装的扩展包执行只读对照检查。
 
 ```powershell
 go test ./...
@@ -292,7 +298,6 @@ go build -o . ./cmd/...
 .\tests\mcp.ps1
 python tests/mcp.py .\rinb.exe
 .\tests\tools.ps1
-python bootstrap/package.py
 ```
 
 Linux 下将 exe 名改为 ./rinb，使用 pwsh -NoProfile -File tests/smoke.ps1。发布脚本交叉编译到 dist，附 SHA-256 和第三方许可。ZIP 未签名。

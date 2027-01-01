@@ -12,8 +12,8 @@ import (
 	"rinb/internal/locale"
 )
 
-const version = "0.4.4"
-const help = "Rinb · Rin Bash " + version + "\nrinb doctor | powershell | path [status | install | remove] | language | packages | shell | mcp --root ABSOLUTE_DIR | [-cwd DIR] [-timeout 30s] -lc 'command' [args...]\nrinb touch | mkdir | rm | rmdir | ps | pstree | pgrep | pkill | why | lsof | remove | service | startup | admin [args...]\nrinb lsblk | df | du | lscpu | lsusb | lspci | free | uptime | uname | top | which | path | env | compress | extract | open | clip | notify | update | settings | pkg [list|install|update|uninstall] [NAME...]"
+const version = "0.5.0"
+const help = "Rinb · Rin Bash " + version + "\nrinb doctor | verify [--online] | mini | powershell | path [status | install | remove] | language | packages | shell | mcp --root ABSOLUTE_DIR | [-cwd DIR] [-timeout 30s] -lc 'command' [args...]\nrinb touch | mkdir | rm | rmdir | ps | pstree | pgrep | pkill | why | lsof | remove | service | startup | admin [args...]\nrinb lsblk | df | du | lscpu | lsusb | lspci | free | uptime | uname | top | which | path | env | compress | extract | open | clip | notify | update | settings | pkg [list|install|update|uninstall] [NAME...]"
 
 func main() {
 	code, err := run(os.Args[1:])
@@ -25,6 +25,10 @@ func main() {
 
 func run(args []string) (int, error) {
 	firstLaunch := len(args) == 0
+	if firstLaunch && dialog.Interactive() && dialog.StdoutTerminal() && fromExplorer() {
+		autoPath()
+		return launchPowerShell()
+	}
 	if firstLaunch {
 		args = []string{"shell"}
 	}
@@ -41,6 +45,9 @@ func run(args []string) (int, error) {
 	}
 	if args[0] == "path" && len(args) == 2 {
 		return userPath(args[1])
+	}
+	if args[0] == "mini" && len(args) == 1 {
+		return mini()
 	}
 	if args[0] == "powershell" && len(args) == 1 {
 		return launchPowerShell()
@@ -69,6 +76,9 @@ func run(args []string) (int, error) {
 			return 1, err
 		}
 		return 0, nil
+	}
+	if args[0] == "verify" {
+		return verify(args[1:])
 	}
 	if args[0] == "update" {
 		return update(args[1:])

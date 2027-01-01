@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 
 	"rinb/internal/dialog"
@@ -61,32 +60,6 @@ func runScript(tool string, args []string) (int, error) {
 		err = devices(args)
 	}
 	if err != nil {
-		return 1, err
-	}
-	return 0, nil
-}
-
-func noPowerShell() error {
-	return errors.New(locale.Pick("PowerShell 7 or Windows PowerShell 5.1 required", "需要 PowerShell 7 或 Windows PowerShell 5.1", "需要 PowerShell 7 或 Windows PowerShell 5.1", "需要 PowerShell 7 或 Windows PowerShell 5.1"))
-}
-
-func launchPowerShell() (int, error) {
-	if !dialog.Interactive() {
-		return 1, errors.New(locale.T("需要交互终端"))
-	}
-	host := powerShellHost()
-	if host == "" {
-		return 127, noPowerShell()
-	}
-	return runPowerShell(exec.Command(host, "-NoLogo"))
-}
-
-func runPowerShell(cmd *exec.Cmd) (int, error) {
-	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
-	if err := cmd.Run(); err != nil {
-		if e, ok := err.(*exec.ExitError); ok {
-			return e.ExitCode(), nil
-		}
 		return 1, err
 	}
 	return 0, nil
