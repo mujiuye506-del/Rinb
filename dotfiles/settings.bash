@@ -68,16 +68,8 @@ _rinb_delete() {
     if [[ ${BASH_ALIASES[$name]:-} == "_rinb_launch $name" ]]; then unalias "$name"; fi
 }
 _rinb_language() {
-    local current tag new_ui choice
-    current=$(rinb language --preference) || return
-    printf '\n  %s   %s / %s\n' "$(_rinb_text 'Language' '界面语言' '介面語言' '介面語言')" "$current" "$RINB_UI"
-    if [[ -n ${RINB_LANG:-} ]]; then
-        printf '  %s\n' "$(_rinb_text 'RINB_LANG overrides the saved preference at startup.' '启动时 RINB_LANG 优先于保存的设置。' '啟動時 RINB_LANG 優先於儲存的設定。' '啟動時 RINB_LANG 優先於已儲存的設定。')"
-    fi
-    printf '  1  %s\n  2  简体中文\n  3  繁體中文（台灣）\n  4  繁體中文（香港）\n  5  English\n  0  %s\n' \
-        "$(_rinb_text 'Follow system (default)' '跟随系统（默认）' '跟隨系統（預設）' '跟隨系統（默認）')" \
-        "$(_rinb_text 'Back' '返回' '返回' '返回')"
-    read -r -p "$(_rinb_text 'Language > ' '语言 > ' '語言 > ' '語言 > ')" choice || return
+    local tag new_ui choice
+    choice=$(rinb _menu language 1) || return
     case $choice in
         1) tag=auto ;;
         2) tag=zh-CN ;;
@@ -91,10 +83,9 @@ _rinb_language() {
     export RINB_UI="${new_ui%$'\r'}"
 }
 rinb_settings() {
-    local choice
+    local choice=1
     while true; do
-        printf '%b' "$(_rinb_text '\n  Rinb  /  Settings\n  1  My commands       2  Add command or program    3  Remove command\n  4  Package manager   5  View PATH                 6  Check for updates\n  7  Language          0  Back to shell\n' '\n  Rinb  /  设置\n  1  查看自定义命令    2  添加命令或程序    3  移除命令\n  4  包管理器          5  查看 PATH         6  检查更新\n  7  界面语言 / Language       0  返回终端\n' '\n  Rinb  /  設定\n  1  檢視自定義命令    2  新增命令或程式    3  移除命令\n  4  套件管理員        5  檢視 PATH         6  檢查更新\n  7  介面語言 / Language       0  返回終端\n' '\n  Rinb  /  設置\n  1  查看自定義命令    2  添加命令或程序    3  移除命令\n  4  套件管理器        5  查看 PATH         6  檢查更新\n  7  介面語言 / Language       0  返回終端\n')"
-        read -r -p "$(_rinb_text 'Choice > ' '选择 > ' '選擇 > ' '選擇 > ')" choice || break
+        choice=$(rinb _menu main "$choice") || break
         case $choice in
             1) _rinb_list ;;
             2) _rinb_add ;;

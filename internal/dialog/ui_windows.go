@@ -149,3 +149,28 @@ func openKeyboard() *Keyboard {
 		},
 	}
 }
+
+// StopRequested drains pending console events during a live display without
+// blocking on mouse motion, key releases or window resize events.
+func (k *Keyboard) StopRequested() bool {
+	in := windows.Handle(os.Stdin.Fd())
+	var pending uint32
+	if windows.GetNumberOfConsoleInputEvents(in, &pending) != nil {
+		return true
+	}
+	for ; pending > 0; pending-- {
+		var event inputRecord
+		var count uint32
+		ok, _, _ := readConsoleInput.Call(uintptr(in), uintptr(unsafe.Pointer(&event)), 1, uintptr(unsafe.Pointer(&count)))
+		if ok == 0 || count != 1 {
+			return true
+		}
+		if event.event == 1 && event.down != 0 {
+			switch event.char {
+			case 'q', 'Q', 3, 27:
+				return true
+			}
+		}
+	}
+	return false
+}

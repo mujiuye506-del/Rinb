@@ -78,3 +78,21 @@ with tempfile.TemporaryDirectory() as tmp:
     with open(os.path.join(tmp, 'rinb/language')) as config:
         assert config.read().strip() == 'auto'
     print("Saved languages and return to system default PASS")
+
+    child = settings()
+    child.expect_exact('Choice > ')
+    child.send('\x1b[A\x1b[A\r')
+    child.expect_exact('Language > ')
+    child.send('\x1b')
+    child.expect_exact('Choice > ')
+    child.send('\r')
+    child.expect_exact('Language > ')
+    child.send('\x1b[B\r')
+    child.expect_exact('选择 > ')
+    child.send('\x1b')
+    child.expect(r' [#$] ')
+    child.sendline('exit')
+    child.expect(pexpect.EOF)
+    with open(os.path.join(tmp, 'rinb/language')) as config:
+        assert config.read().strip() == 'zh-CN'
+    print("Arrow navigation, Enter, Esc and remembered row PASS")

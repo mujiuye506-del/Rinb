@@ -12,8 +12,8 @@ import (
 	"rinb/internal/locale"
 )
 
-const version = "0.4.3"
-const help = "Rinb · Rin Bash " + version + "\nrinb doctor | language | packages | shell | mcp --root ABSOLUTE_DIR | [-cwd DIR] [-timeout 30s] -lc 'command' [args...]\nrinb touch | mkdir | rm | rmdir | ps | pstree | pgrep | pkill | why | lsof | remove | service | startup | admin [args...]\nrinb lsblk | df | du | lscpu | lsusb | lspci | free | uptime | uname | top | which | path | env | compress | extract | open | clip | notify | update | settings | pkg [list|install|update|uninstall] [NAME...]"
+const version = "0.4.4"
+const help = "Rinb · Rin Bash " + version + "\nrinb doctor | powershell | path [status | install | remove] | language | packages | shell | mcp --root ABSOLUTE_DIR | [-cwd DIR] [-timeout 30s] -lc 'command' [args...]\nrinb touch | mkdir | rm | rmdir | ps | pstree | pgrep | pkill | why | lsof | remove | service | startup | admin [args...]\nrinb lsblk | df | du | lscpu | lsusb | lspci | free | uptime | uname | top | which | path | env | compress | extract | open | clip | notify | update | settings | pkg [list|install|update|uninstall] [NAME...]"
 
 func main() {
 	code, err := run(os.Args[1:])
@@ -24,7 +24,8 @@ func main() {
 }
 
 func run(args []string) (int, error) {
-	if len(args) == 0 {
+	firstLaunch := len(args) == 0
+	if firstLaunch {
 		args = []string{"shell"}
 	}
 	if args[0] == "--version" {
@@ -34,6 +35,15 @@ func run(args []string) (int, error) {
 	if args[0] == "--help" {
 		fmt.Println(help)
 		return 0, nil
+	}
+	if args[0] == "_menu" {
+		return settingsChoice(args[1:])
+	}
+	if args[0] == "path" && len(args) == 2 {
+		return userPath(args[1])
+	}
+	if args[0] == "powershell" && len(args) == 1 {
+		return launchPowerShell()
 	}
 	if args[0] == "language" {
 		switch {
@@ -109,6 +119,7 @@ func run(args []string) (int, error) {
 	}
 execute:
 	if len(args) == 1 && args[0] == "doctor" {
+		fmt.Printf("powershell=%s\n", powerShellHost())
 		fmt.Printf("runtime=%s\nenv=%s\n", s.bash, s.env)
 		args = []string{"-c", `[[ $LET_USE_BASH == 1 ]] && rin_info && git --version && printf 'PATH=%s\n' "$PATH"`}
 	}
@@ -117,6 +128,9 @@ execute:
 		args = []string{"shell", ""}
 	} else if len(args) < 2 || (args[0] != "-lc" && args[0] != "-c") {
 		return 2, fmt.Errorf("usage: %s", help)
+	}
+	if firstLaunch && dialog.Interactive() {
+		autoPath()
 	}
 	cmd := s.command(dir, interactive, args[1], args[2:]...)
 	if interactive {

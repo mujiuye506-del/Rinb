@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -42,23 +41,49 @@ func runScript(tool string, args []string) (int, error) {
 	if !file(path) {
 		return 127, fmt.Errorf(locale.T("请安装 Rinb %s 包"), tool)
 	}
+	if tool == "system" {
+		return nativeSystem(args)
+	}
 	pipedCopy := args[0] == "clip" && len(args) == 2 && args[1] == "copy" && dialog.OutputTerminal()
 	if tool == "desktop" && (os.Getenv("RIN_MCP") == "1" || !dialog.Interactive() && !pipedCopy) {
 		return 1, errors.New(locale.T("桌面工具需要交互终端"))
 	}
-	pwsh, err := exec.LookPath("pwsh")
-	if err != nil {
-		return 127, errors.New(locale.T("需要 PowerShell 7 (pwsh)"))
+	var err error
+	if tool == "desktop" {
+		if args[0] == "clip" && len(args) == 2 && args[1] == "history" && !dialog.StdoutTerminal() {
+			return 1, errors.New(locale.T("桌面工具需要交互终端"))
+		}
+		if args[0] == "clip" && len(args) == 2 && args[1] == "copy" && dialog.Interactive() {
+			return 2, errors.New("printf TEXT | clip copy")
+		}
+		err = desktop(args)
+	} else {
+		err = devices(args)
 	}
-	// User arguments are data, never PowerShell expressions or host options.
-	data, err := json.Marshal(args)
 	if err != nil {
 		return 1, err
 	}
-	cmd := exec.Command(pwsh, "-NoLogo", "-NoProfile", "-STA", "-File", path)
-	cmd.Env = append(os.Environ(), "RINB_UI="+locale.Language(), "RINB_ARGS="+string(data))
+	return 0, nil
+}
+
+func noPowerShell() error {
+	return errors.New(locale.Pick("PowerShell 7 or Windows PowerShell 5.1 required", "需要 PowerShell 7 或 Windows PowerShell 5.1", "需要 PowerShell 7 或 Windows PowerShell 5.1", "需要 PowerShell 7 或 Windows PowerShell 5.1"))
+}
+
+func launchPowerShell() (int, error) {
+	if !dialog.Interactive() {
+		return 1, errors.New(locale.T("需要交互终端"))
+	}
+	host := powerShellHost()
+	if host == "" {
+		return 127, noPowerShell()
+	}
+	return runPowerShell(exec.Command(host, "-NoLogo"))
+}
+
+func runPowerShell(cmd *exec.Cmd) (int, error) {
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
-	if err = cmd.Run(); err != nil {
+	if err := cmd.Run(); err != nil {
 		if e, ok := err.(*exec.ExitError); ok {
 			return e.ExitCode(), nil
 		}

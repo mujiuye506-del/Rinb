@@ -31,3 +31,5 @@ func Exit(err error) {
 }
 
 func OutputTerminal() bool { return terminal(os.Stderr) }
+
+func StdoutTerminal() bool { return terminal(os.Stdout) }
