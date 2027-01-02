@@ -1,12 +1,27 @@
+![Rinb · Git Bash and Windows tools in one terminal](assets/rinb-cover.jpg)
+
+[简体中文](README.md) · [Downloads](https://github.com/mujiuye506-del/Rinb/releases/tag/v0.5.0) · [First run](#first-run) · [Code signing policy](CODE_SIGNING.md) · [MIT](LICENSE)
+
 # Rinb · Rin Bash for Windows 11 x64
 
-[简体中文](README.md) · [Downloads](https://github.com/mujiuye506-del/Rinb/releases) · [Code signing policy](CODE_SIGNING.md) · [MIT](LICENSE)
+Type `rinb` in PowerShell to enter Git Bash in the same directory. Use `lsblk` to see Windows partitions and drive letters, run `free` to check memory, then type `exit` to return to PowerShell. No WSL, administrator account or background service required.
 
-Rinb adds a Git Bash environment, small Windows utilities and a package manager to your terminal. It also has a standalone rescue console. No WSL, administrator account or permanent background service is required.
+![PowerShell to Rin Bash and back, showing Windows disk partitions and memory usage](assets/rinb-demo.gif)
+
+*Recorded in a Windows 11 x64 VM with Rinb 0.5.0 full and Git for Windows x64.*
+
+**v0.5.0 is an unsigned prerelease.** [Verify the ZIP](docs/verification.md) before extracting it. Bash requires [Git for Windows x64](https://gitforwindows.org/).
+
+| Goal | Download or command |
+| --- | --- |
+| Start Git Bash and use the file tools and package manager | [Download base](https://github.com/mujiuye506-del/Rinb/releases/download/v0.5.0/Rinb-0.5.0-base-windows-x64.zip) |
+| Follow the demo with all ten extensions installed | [Download full](https://github.com/mujiuye506-del/Rinb/releases/download/v0.5.0/Rinb-0.5.0-full-windows-x64.zip) |
+| Add `lsblk` and `free` to base | `rinb pkg install disk system` |
+| Check which apps may be using a file | Install with `rinb pkg install proc`, then run `rinb why build.log` |
 
 ## First run
 
-1. Download the **base** ZIP for daily use or **full** for all ten extensions. The GitHub source archives require compilation. This prerelease is unsigned. [Check the ZIP](docs/verification.md) before opening it.
+1. Choose a release ZIP above. The automatically generated source archives require compilation.
 2. Extract to a permanent directory that only trusted accounts can change. Double-click `rinb.exe` in Explorer. A normal first launch adds the directory to your user PATH. PowerShell 7 is tried first, then Windows PowerShell 5.1, then Rinb Mini.
 3. Install Git for Windows x64 for Bash and its settings menu. Type `rinb` in a new terminal to enter Bash. Type `exit` to leave. For portable use, run `.\rinb.exe shell` from the extracted folder.
 

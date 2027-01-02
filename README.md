@@ -1,18 +1,30 @@
-<img src="https://raw.githubusercontent.com/mujiuye506-del/Rinb/v0.5.0/assets/Rinb.png" width="96" height="96" alt="Rinb">
+![Rinb · 在同一个终端里使用 Git Bash 和 Windows 工具](assets/rinb-cover.jpg)
 
-# Rinb · Rin Bash 0.5.0
+[English](README.en.md) · [下载 / Downloads](https://github.com/mujiuye506-del/Rinb/releases/tag/v0.5.0) · [快速开始](#快速开始) · [选择安装包](#选择安装包) · [更新记录](CHANGELOG.md) · [MIT](LICENSE)
 
-[English](README.en.md) · [Code signing policy / 签名政策](CODE_SIGNING.md) · [安全 / Security](SECURITY.md) · [隐私 / Privacy](PRIVACY.md) · [参与 / Contributing](CONTRIBUTING.md) · [更新记录 / Changelog](CHANGELOG.md)
+# Rinb · Rin Bash for Windows 11 x64
 
-**本版未签名 / Unsigned.** 正在准备申请 SignPath Foundation 免费开源签名。No certificate has been granted.
+在 PowerShell 输入 `rinb`，从当前目录进入 Git Bash。用 `lsblk` 查看 Windows 分区和盘符，用 `free` 查看内存，再输入 `exit` 回到 PowerShell。无需 WSL 或管理员权限。
 
-Windows 11 x64 的轻量命令行工具。让 PowerShell、Windows Terminal 和经批准的 AI 工具调用同一套 Git Bash。无需 WSL。普通用户首次交互启动会自动设置用户 PATH。无需管理员权限，不改机器级 PATH、用户启动文件或代理设置。
+![Win11 录屏：从 PowerShell 进入 Rin Bash，查看分区和内存，然后返回 PowerShell](assets/rinb-demo.gif)
 
-[下载 Windows x64 预发布版](https://github.com/mujiuye506-del/Rinb/releases/tag/v0.5.0) · [MIT 许可](LICENSE)
+*实录环境为 Windows 11 x64 虚拟机、Rinb 0.5.0 完整包和 Git for Windows x64。*
 
-第一次使用只需下载 [基础包 base](https://github.com/mujiuye506-del/Rinb/releases/download/v0.5.0/Rinb-0.5.0-base-windows-x64.zip)。GitHub 自动生成的 Source code 需要自行编译。可用 PowerShell 的 Get-FileHash 核对发行页 SHA256SUMS 中对应的文件。
+**v0.5.0 预发布版未签名 / Unsigned prerelease.** 请先[核对 ZIP 的 SHA-256](docs/verification.md)，再解压到可信目录。进入 Bash 需要安装 [Git for Windows x64](https://gitforwindows.org/)。
 
-## English quick start
+| 想做什么 | 选择哪个包 |
+| --- | --- |
+| 进入 Git Bash，使用基础文件工具和包管理器 | [下载 base 基础包](https://github.com/mujiuye506-del/Rinb/releases/download/v0.5.0/Rinb-0.5.0-base-windows-x64.zip) |
+| 跟着动图试用，或一次装齐 10 个扩展 | [下载 full 完整包](https://github.com/mujiuye506-del/Rinb/releases/download/v0.5.0/Rinb-0.5.0-full-windows-x64.zip) |
+| 已有 base，想试 `lsblk` 和 `free` | 在 PowerShell 运行 `rinb pkg install disk system` |
+| 已有 base，想用 `rinb why build.log` 查文件占用 | 在 PowerShell 运行 `rinb pkg install proc` |
+
+普通用户首次交互启动会尝试注册用户 PATH。想先试用且不注册路径，可在解压目录运行 `.\rinb.exe shell`。GitHub 自动生成的 Source code 压缩包需要自行编译。
+
+[签名政策](CODE_SIGNING.md) · [安全](SECURITY.md) · [隐私](PRIVACY.md) · [参与开发](CONTRIBUTING.md) · [终端配置](#windows-terminal-菜单) · [Codex 与 ZCode](#codex-与-zcode)
+
+<details>
+<summary>English quick start and package management</summary>
 
 Download the [Windows x64 base ZIP](https://github.com/mujiuye506-del/Rinb/releases/download/v0.5.0/Rinb-0.5.0-base-windows-x64.zip) and extract it to a fixed, trusted local folder. Install Git for Windows x64. Double-click `rinb.exe` as a normal user to register the folder on your user PATH and open PowerShell 7, Windows PowerShell 5.1 or the built-in Mini console, in that order. Type `rinb` in a terminal to open Rin Bash. Reopen your terminal before typing `rinb`. Use `.\rinb.exe shell` for portable mode. Use `rinb path status`, `rinb path remove` or `.\rinb.exe path install` to manage registration. Running from a temporary folder or an elevated window skips automatic registration.
 
@@ -25,6 +37,8 @@ Enter `set -rinb` and choose **4** or run `pkg`. Use ↑/↓ to move, Space to t
 The launcher checks the size, SHA-256 and file list of each extension for this core version. For offline installs set `$env:RINB_PACKAGE_DIR` to the folder containing matching release ZIPs. Replaced files stay in a backup folder. The [full ZIP](https://github.com/mujiuye506-del/Rinb/releases/download/v0.5.0/Rinb-0.5.0-full-windows-x64.zip) includes all ten extensions.
 
 In `set -rinb` choose **7** for language settings. The default follows your Windows UI language. A manual choice takes effect immediately and persists in `%APPDATA%\rinb\language`. Choose **1** to follow the system again. Simplified Chinese and Traditional Chinese for Taiwan and Hong Kong have localized interfaces. All other locales use English. Set `$env:RINB_LANG = 'en'` before launching to override detection. Other choices are `zh-CN`, `zh-TW`, `zh-HK` and `auto`. Use `.\rinb.exe language` to check. The launch banner reports the current token. Rinb never elevates automatically.
+
+</details>
 
 ## 快速开始
 
